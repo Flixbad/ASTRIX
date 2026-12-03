@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Astrix.Core.Models;
@@ -16,6 +17,8 @@ public partial class FenceEditWindow : Window
         _themes = themes;
 
         TitleBox.Text = _definition.Title;
+        WidthBox.Text = ((int)Math.Round(_definition.Bounds.Width)).ToString(CultureInfo.InvariantCulture);
+        HeightBox.Text = ((int)Math.Round(_definition.Bounds.Height)).ToString(CultureInfo.InvariantCulture);
         OpacitySlider.Value = _definition.Opacity;
         GlowSlider.Value = _definition.GlowStrength;
         IconSlider.Value = _definition.IconSize;
@@ -26,7 +29,14 @@ public partial class FenceEditWindow : Window
 
         foreach (var theme in themes)
         {
-            ThemeBox.Items.Add(new ComboBoxItem { Content = theme.Name, Tag = theme.Id });
+            ThemeBox.Items.Add(new ComboBoxItem
+            {
+                Content = theme.Name,
+                Tag = theme.Id,
+                Foreground = System.Windows.Media.Brushes.White,
+                Background = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(0x12, 0x15, 0x1A))
+            });
         }
 
         ThemeBox.SelectedItem = ThemeBox.Items.Cast<ComboBoxItem>()
@@ -45,6 +55,17 @@ public partial class FenceEditWindow : Window
         _definition.GhostMode = GhostCheck.IsChecked == true;
         _definition.UseBlur = BlurCheck.IsChecked == true;
         _definition.IsLocked = LockCheck.IsChecked == true;
+
+        if (TryParseSize(WidthBox.Text, out var width))
+        {
+            _definition.Bounds.Width = Math.Clamp(width, 180, 4000);
+        }
+
+        if (TryParseSize(HeightBox.Text, out var height))
+        {
+            _definition.Bounds.Height = Math.Clamp(height, 120, 3000);
+        }
+
         if (ThemeBox.SelectedItem is ComboBoxItem { Tag: string themeId })
         {
             _definition.ThemeId = themeId;
@@ -61,6 +82,10 @@ public partial class FenceEditWindow : Window
         DialogResult = true;
         Close();
     }
+
+    private static bool TryParseSize(string text, out double value) =>
+        double.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out value)
+        || double.TryParse(text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out value);
 
     private void IconSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

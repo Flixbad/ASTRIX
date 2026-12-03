@@ -7,6 +7,13 @@
         Background="#0A0A0C"
         Foreground="#F5F7FA"
         ResizeMode="CanResizeWithGrip">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Astrix.UI;component/Themes/AstrixTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -23,10 +30,29 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <TextBlock Text="Titre" Margin="0,0,0,6" />
-                <TextBox x:Name="TitleBox" Padding="10,8" Background="#12151A" Foreground="#F5F7FA" BorderBrush="#00AEEF" />
+                <TextBox x:Name="TitleBox" Style="{StaticResource AstrixTextBoxStyle}" />
 
                 <TextBlock Text="Thème" Margin="0,16,0,6" />
-                <ComboBox x:Name="ThemeBox" Padding="8" Background="#12151A" Foreground="#F5F7FA" />
+                <ComboBox x:Name="ThemeBox" Style="{StaticResource AstrixComboBoxStyle}" />
+
+                <TextBlock Text="Taille de la case" Margin="0,16,0,6" FontWeight="SemiBold" Foreground="#00AEEF" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Largeur (px)" Margin="0,0,0,6" />
+                        <TextBox x:Name="WidthBox" Style="{StaticResource AstrixTextBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Hauteur (px)" Margin="0,0,0,6" />
+                        <TextBox x:Name="HeightBox" Style="{StaticResource AstrixTextBoxStyle}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="Tu peux aussi tirer le coin bleu en bas à droite de la case."
+                           Foreground="#8A93A3" Margin="0,6,0,0" TextWrapping="Wrap" />
 
                 <TextBlock Text="Opacité" Margin="0,16,0,6" />
                 <Slider x:Name="OpacitySlider" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" />
@@ -46,7 +72,7 @@
                 <CheckBox x:Name="LockCheck" Content="Verrouiller position / taille" Margin="0,0,0,8" Foreground="#F5F7FA" />
 
                 <TextBlock Text="Filtres de l’onglet actif (ex: *.png;*.jpg)" Margin="0,16,0,6" />
-                <TextBox x:Name="FilterBox" Padding="10,8" Background="#12151A" Foreground="#F5F7FA" BorderBrush="#445566" />
+                <TextBox x:Name="FilterBox" Style="{StaticResource AstrixTextBoxStyle}" />
             </StackPanel>
         </ScrollViewer>
 

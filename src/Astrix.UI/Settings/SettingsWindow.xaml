@@ -73,7 +73,9 @@
                         <TextBlock Text="Thèmes blanc / bleu alignés sur l’identité ASTRIX."
                                    Foreground="#8A93A3" Margin="0,6,0,18" />
                         <TextBlock Text="Thème global" Margin="0,0,0,8" />
-                        <ComboBox x:Name="ThemeCombo" Padding="10,8" Background="#12151A" Foreground="#F5F7FA" />
+                        <ComboBox x:Name="ThemeCombo" Style="{StaticResource AstrixComboBoxStyle}" />
+                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,10,0,0"
+                                   Text="Pour la largeur et la hauteur d’une case : menu ☰ de la case → Modifier la case." />
                         <Border Margin="0,18,0,0" Padding="16" Background="#12151A" BorderBrush="#3300AEEF" BorderThickness="1">
                             <StackPanel>
                                 <TextBlock Text="Aperçu" FontWeight="SemiBold" Margin="0,0,0,8" />
