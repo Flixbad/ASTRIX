@@ -1,82 +1,55 @@
 # ASTRIX
 
-Organisateur de bureau Windows 10/11 — range applications, dossiers, images et jeux dans des **cases**, avec une interface sombre blanc/bleu.
+Organisateur de bureau pour **Windows 10 / 11**.  
+Range applications, dossiers, images et jeux dans des **cases** épinglées au bureau — interface sombre blanc / bleu.
 
-## Fonctionnalités V1
+---
 
-- Cases déplaçables / redimensionnables épinglées au bureau
-- Onglets, roll-up, verrouillage, mode Ghost
-- Portails dossiers (Bureau, Téléchargements, custom) + mise à jour live
-- Auto-organisation par règles (`*.exe`, `*.png`, …)
-- Multi-moniteurs, hotkeys globaux, icône tray
-- Thèmes Neon Blue / Ice White / Obsidian
-- Paramètres : Général, Apparence, Règles, Raccourcis, À propos
-- Auto-update via GitHub Releases (`ASTRIX-Setup-*.exe`)
-- Installateur self-contained win-x64
+## Installation
 
-## Prérequis (développement)
+1. Ouvre la [dernière release](https://github.com/Flixbad/ASTRIX/releases/latest).
+2. Télécharge **`ASTRIX-Setup-….exe`**.
+3. Lance l’installateur et suis les étapes.
+4. ASTRIX démarre automatiquement (icône dans la zone de notification).
 
-- Windows 10/11 x64
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Inno Setup 6](https://jrsoftware.org/isinfo.php) (pour l’installateur)
+Aucun runtime à installer à part : tout est inclus.
 
-## Lancer en développement
+---
 
-```powershell
-dotnet run --project src/Astrix.App -c Release
-```
+## Premiers pas
 
-## Tests
+1. Clic droit sur l’icône tray → **Paramètres** ou **Nouvelle case**.
+2. **Auto-organiser** pour classer les icônes du Bureau selon tes règles.
+3. Menu **☰** d’une case : portail dossier, Ghost, verrouillage, apparence.
+4. Les mises à jour se proposent au démarrage (ou via le tray → **Vérifier les mises à jour**).
 
-```powershell
-dotnet test -c Release
-```
+### Raccourcis par défaut
 
-## Publier + installateur
+| Raccourci | Action |
+|-----------|--------|
+| `Ctrl+Alt+N` | Nouvelle case |
+| `Ctrl+Alt+H` | Afficher / masquer |
+| `Ctrl+Alt+T` | Auto-organiser |
+| `Ctrl+Alt+S` | Paramètres |
+| `Ctrl+F` | Recherche |
+| `Ctrl+Alt+Y` | Tidy (aperçu) |
 
-```powershell
-dotnet publish src/Astrix.App/Astrix.App.csproj -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o publish/win-x64
+---
 
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\AstrixSetup.iss
-```
+## Fonctionnalités
 
-Le setup est généré dans `installer/Output/ASTRIX-Setup-1.1.0.exe`.
+- Cases déplaçables et redimensionnables, épinglées au bureau  
+- Onglets, roll-up, verrouillage, mode Ghost  
+- Portails dossiers (Bureau, Téléchargements, dossier custom)  
+- Auto-organisation par règles  
+- Recherche, snap grille, profils de bureau  
+- Tidy avec aperçu et annulation  
+- Thèmes, flou Acrylic / Mica, fonds de case  
+- Multi-moniteurs, hotkeys, mises à jour automatiques  
 
-## Publier une mise à jour
+Tes réglages sont enregistrés dans `%AppData%\ASTRIX\`.
 
-1. Monte la version dans `src/Astrix.App/Astrix.App.csproj` et `installer/AstrixSetup.iss`.
-2. Rebuild + Inno Setup (commandes ci-dessus).
-3. Crée une **GitHub Release** taguée `vX.Y.Z` et joins `ASTRIX-Setup-X.Y.Z.exe`.
-4. Dépôt privé : dans ASTRIX → **À propos**, colle un PAT GitHub (scope `repo`).
-
-Au démarrage (ou via le tray), ASTRIX propose le téléchargement et lance l’installateur.
-
-## Utilisation rapide
-
-1. Installe puis lance **ASTRIX** (icône dans la zone de notification).
-2. Clic droit tray → **Paramètres** ou **Nouvelle case**.
-3. **Auto-organiser** pour classer le Bureau via les règles.
-4. Menu ☰ d’une case : portail dossier, Ghost, verrouillage, édition visuelle.
-5. Hotkeys par défaut :
-   - `Ctrl+Alt+N` nouvelle case
-   - `Ctrl+Alt+H` afficher / masquer
-   - `Ctrl+Alt+T` auto-organiser
-   - `Ctrl+Alt+S` paramètres
-
-Configuration persistée dans `%AppData%\ASTRIX\settings.json`.
-
-## Structure
-
-```
-src/Astrix.App      Application WPF + tray + hotkeys
-src/Astrix.Core     Modèles, règles, SettingsStore
-src/Astrix.Shell    Win32 desktop / Shell icons
-src/Astrix.UI       Cases, thèmes, paramètres
-installer/          Script Inno Setup
-assets/             Logo & icône
-```
+---
 
 ## Licence
 
