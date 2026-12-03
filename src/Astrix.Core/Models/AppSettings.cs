@@ -19,6 +19,7 @@ public sealed class AppSettings
     public List<OrganizeRule> Rules { get; set; } = [];
     public List<ThemeDefinition> CustomThemes { get; set; } = [];
     public List<TidyUndoEntry> LastTidyUndo { get; set; } = [];
+    public UpdateSettings Updates { get; set; } = new();
 
     public static AppSettings CreateDefault()
     {

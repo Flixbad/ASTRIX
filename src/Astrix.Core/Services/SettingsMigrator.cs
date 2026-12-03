@@ -6,10 +6,15 @@ public static class SettingsMigrator
 {
     public static AppSettings EnsureLatest(AppSettings settings)
     {
-        settings.Version = Math.Max(settings.Version, 4);
+        settings.Version = Math.Max(settings.Version, 5);
         settings.HideDesktopIcons = true;
         settings.AutoOrganizeLive = true;
         settings.GlobalDefaults ??= new GlobalFenceDefaults();
+        settings.Updates ??= new UpdateSettings();
+        if (string.IsNullOrWhiteSpace(settings.Updates.GitHubOwner))
+            settings.Updates.GitHubOwner = "Flixbad";
+        if (string.IsNullOrWhiteSpace(settings.Updates.GitHubRepo))
+            settings.Updates.GitHubRepo = "ASTRIX";
         if (settings.GridSize < 8) settings.GridSize = 20;
 
         var folders = EnsureFence(settings, "Dossiers", 40, 400, 420, 320);

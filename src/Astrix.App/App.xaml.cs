@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Astrix.Core.Models;
 using Astrix.Core.Services;
 using Astrix.Shell.Desktop;
 using Astrix.Shell.Input;
@@ -57,6 +58,11 @@ public partial class App : Application
         var explorerWatch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
         explorerWatch.Tick += (_, _) => _manager?.RePinAll();
         explorerWatch.Start();
+
+        if (settings.Updates?.CheckOnStartup == true)
+        {
+            _ = CheckForUpdatesAsync(silentIfUpToDate: true);
+        }
     }
 
     private void SetupTray()
@@ -88,6 +94,7 @@ public partial class App : Application
 
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Afficher / masquer", null, (_, _) => _manager?.ToggleVisible());
+        menu.Items.Add("Vérifier les mises à jour", null, (_, _) => _ = CheckForUpdatesAsync(silentIfUpToDate: false));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quitter", null, (_, _) => ExitApp());
         _tray.ContextMenuStrip = menu;
@@ -129,9 +136,59 @@ public partial class App : Application
             },
             onNewFence: () => _manager.CreateFence(),
             onAutoOrganize: () => _manager.AutoOrganizeDesktop(),
-            onApplyGlobals: () => _manager.ReloadFrom(_manager.Settings));
+            onApplyGlobals: () => _manager.ReloadFrom(_manager.Settings),
+            onExitForUpdate: ExitApp);
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
+    }
+
+    private async Task CheckForUpdatesAsync(bool silentIfUpToDate)
+    {
+        if (_manager is null) return;
+        try
+        {
+            var service = new AppUpdateService(_manager.Settings.Updates ??= new UpdateSettings());
+            var result = await service.CheckForUpdatesAsync().ConfigureAwait(true);
+            if (!result.Success)
+            {
+                if (!silentIfUpToDate)
+                {
+                    MessageBox.Show(result.Message, "ASTRIX — Mises à jour", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+
+                return;
+            }
+
+            if (!result.UpdateAvailable)
+            {
+                if (!silentIfUpToDate)
+                {
+                    MessageBox.Show(result.Message, "ASTRIX — Mises à jour", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+
+                return;
+            }
+
+            var notes = string.IsNullOrWhiteSpace(result.ReleaseNotes)
+                ? ""
+                : "\n\n" + result.ReleaseNotes.Trim();
+            var answer = MessageBox.Show(
+                $"{result.Message}\n\nTélécharger et installer maintenant ?{notes}",
+                "ASTRIX — Mise à jour",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) return;
+
+            var path = await service.DownloadInstallerAsync(result).ConfigureAwait(true);
+            AppUpdateService.LaunchInstallerAndExit(path, ExitApp);
+        }
+        catch (Exception ex)
+        {
+            if (!silentIfUpToDate)
+            {
+                MessageBox.Show(ex.Message, "ASTRIX — Mises à jour", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
     }
 
     private void ExitApp()

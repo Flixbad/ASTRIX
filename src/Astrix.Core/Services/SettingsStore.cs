@@ -76,7 +76,15 @@ public sealed class SettingsStore
         }
     }
 
-    public string Export(AppSettings settings) => JsonSerializer.Serialize(settings, JsonOptions);
+    public string Export(AppSettings settings)
+    {
+        // Never leak a GitHub PAT in exported configs.
+        var cloneJson = JsonSerializer.Serialize(settings, JsonOptions);
+        var clone = JsonSerializer.Deserialize<AppSettings>(cloneJson, JsonOptions) ?? settings;
+        clone.Updates ??= new UpdateSettings();
+        clone.Updates.GitHubToken = null;
+        return JsonSerializer.Serialize(clone, JsonOptions);
+    }
 
     public AppSettings? Import(string json)
     {

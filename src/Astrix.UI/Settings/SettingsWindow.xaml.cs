@@ -18,6 +18,8 @@ public partial class SettingsWindow : Window
     private readonly Action _onNewFence;
     private readonly Action _onAutoOrganize;
     private readonly Action? _onApplyGlobals;
+    private readonly Action? _onExitForUpdate;
+    private bool _checkingUpdates;
 
     public SettingsWindow(
         AppSettings settings,
@@ -25,7 +27,8 @@ public partial class SettingsWindow : Window
         Action onApplied,
         Action onNewFence,
         Action onAutoOrganize,
-        Action? onApplyGlobals = null)
+        Action? onApplyGlobals = null,
+        Action? onExitForUpdate = null)
     {
         InitializeComponent();
         _settings = settings;
@@ -34,7 +37,14 @@ public partial class SettingsWindow : Window
         _onNewFence = onNewFence;
         _onAutoOrganize = onAutoOrganize;
         _onApplyGlobals = onApplyGlobals;
+        _onExitForUpdate = onExitForUpdate;
         _rules = new ObservableCollection<OrganizeRule>(settings.Rules.Select(r => r.Clone()));
+
+        VersionLabel.Text = $"Version {AppVersion.Current} · Windows 10 / 11 · .NET 8";
+        settings.Updates ??= new UpdateSettings();
+        CheckUpdatesStartupCheck.IsChecked = settings.Updates.CheckOnStartup;
+        if (!string.IsNullOrEmpty(settings.Updates.GitHubToken))
+            GitHubTokenBox.Password = settings.Updates.GitHubToken;
 
         StartWithWindowsCheck.IsChecked = settings.StartWithWindows;
         HideDesktopIconsCheck.IsChecked = settings.HideDesktopIcons;
@@ -206,6 +216,7 @@ public partial class SettingsWindow : Window
         _settings.SnapToGrid = SnapCheck.IsChecked == true;
         _settings.EnableAnimations = AnimationsCheck.IsChecked == true;
         _settings.GridSize = (int)GridSizeSlider.Value;
+        SaveUpdateSettingsFromUi();
         SaveGlobalDefaultsFromUi();
         if (ThemeCombo.SelectedItem is ComboBoxItem { Tag: string themeId })
         {
@@ -224,6 +235,57 @@ public partial class SettingsWindow : Window
         _settings.GlobalDefaults.GlowStrength = GlobalGlowSlider.Value;
         _settings.GlobalDefaults.GhostMode = GlobalGhostCheck.IsChecked == true;
         _settings.GlobalDefaults.UseBlur = GlobalBlurCheck.IsChecked == true;
+    }
+
+    private void SaveUpdateSettingsFromUi()
+    {
+        _settings.Updates ??= new UpdateSettings();
+        _settings.Updates.CheckOnStartup = CheckUpdatesStartupCheck.IsChecked == true;
+        var token = GitHubTokenBox.Password.Trim();
+        _settings.Updates.GitHubToken = string.IsNullOrEmpty(token) ? null : token;
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (_checkingUpdates) return;
+        _checkingUpdates = true;
+        UpdateStatusLabel.Text = "Vérification en cours…";
+        SaveUpdateSettingsFromUi();
+        _store.Save(_settings);
+
+        try
+        {
+            var service = new AppUpdateService(_settings.Updates);
+            var result = await service.CheckForUpdatesAsync().ConfigureAwait(true);
+            UpdateStatusLabel.Text = result.Message;
+            if (!result.Success || !result.UpdateAvailable)
+                return;
+
+            var notes = string.IsNullOrWhiteSpace(result.ReleaseNotes)
+                ? ""
+                : "\n\n" + result.ReleaseNotes.Trim();
+            var answer = MessageBox.Show(
+                $"{result.Message}\n\nTélécharger et installer maintenant ?{notes}",
+                "ASTRIX — Mise à jour",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) return;
+
+            UpdateStatusLabel.Text = "Téléchargement…";
+            var progress = new Progress<double>(p =>
+                UpdateStatusLabel.Text = $"Téléchargement… {(int)(p * 100)} %");
+            var path = await service.DownloadInstallerAsync(result, progress).ConfigureAwait(true);
+            UpdateStatusLabel.Text = "Lancement de l’installateur…";
+            AppUpdateService.LaunchInstallerAndExit(path, () => _onExitForUpdate?.Invoke());
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusLabel.Text = $"Erreur : {ex.Message}";
+        }
+        finally
+        {
+            _checkingUpdates = false;
+        }
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

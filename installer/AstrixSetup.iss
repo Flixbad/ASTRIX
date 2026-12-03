@@ -1,9 +1,9 @@
 ; ASTRIX Setup Script — Inno Setup 6
 #define MyAppName "ASTRIX"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "ASTRIX"
 #define MyAppExeName "Astrix.exe"
-#define MyAppURL "https://github.com"
+#define MyAppURL "https://github.com/Flixbad/ASTRIX"
 
 [Setup]
 AppId={{8F3C2A91-6D4E-4B71-9C2A-ASTRIX000001}

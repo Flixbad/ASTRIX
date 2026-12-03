@@ -122,7 +122,7 @@
                             <StackPanel>
                                 <TextBlock Text="Aperçu thème" FontWeight="SemiBold" Margin="0,0,0,8" />
                                 <Border x:Name="ThemePreview" Height="90" CornerRadius="4" BorderThickness="1.5" Padding="12">
-                                    <TextBlock x:Name="ThemePreviewText" Text="ASTRIX FENCE" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ThemePreviewText" Text="ASTRIX" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" />
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -190,8 +190,26 @@
                     <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
                         <TextBlock Text="À propos" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
                         <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="22"
-                                   Text="ASTRIX V1 est un organisateur de bureau Windows inspiré de l’idée des fences : des cases pour ranger applications, dossiers, images et jeux, avec une interface sombre blanc/bleu. Logiciel indépendant, non affilié à Stardock." />
-                        <TextBlock Margin="0,18,0,0" Foreground="#8A93A3" Text="Version 1.0.0 · Windows 10 / 11 · .NET 8" />
+                                   Text="ASTRIX V1 est un organisateur de bureau Windows : des cases pour ranger applications, dossiers, images et jeux, avec une interface sombre blanc/bleu." />
+                        <TextBlock x:Name="VersionLabel" Margin="0,18,0,0" Foreground="#8A93A3"
+                                   Text="Version · Windows 10 / 11 · .NET 8" />
+
+                        <TextBlock Text="Mises à jour" Margin="0,28,0,8" FontWeight="SemiBold" Foreground="#00AEEF" />
+                        <CheckBox x:Name="CheckUpdatesStartupCheck"
+                                  Content="Vérifier les mises à jour au démarrage"
+                                  Style="{StaticResource AstrixCheckBoxStyle}" />
+                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,4,0,10"
+                                   Text="Dépôt privé : colle un Personal Access Token GitHub (scope repo) pour lire les Releases. Le token n’est jamais exporté." />
+                        <TextBlock Text="Token GitHub (optionnel)" Margin="0,0,0,6" />
+                        <PasswordBox x:Name="GitHubTokenBox" Height="34" Padding="10,6"
+                                     Background="#12151A" Foreground="#F5F7FA" BorderBrush="#3300AEEF" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Content="Vérifier maintenant"
+                                    Style="{StaticResource AstrixButtonStyle}"
+                                    Click="CheckUpdates_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="UpdateStatusLabel" TextWrapping="Wrap"
+                                   Foreground="#8A93A3" Margin="0,12,0,0" />
                     </StackPanel>
                 </Grid>
             </ScrollViewer>

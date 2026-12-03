@@ -1,8 +1,6 @@
 # ASTRIX
 
-Organisateur de bureau Windows 10/11 — range applications, dossiers, images et jeux dans des **cases** (fences) avec une interface sombre blanc/bleu.
-
-Logiciel indépendant, non affilié à Stardock.
+Organisateur de bureau Windows 10/11 — range applications, dossiers, images et jeux dans des **cases**, avec une interface sombre blanc/bleu.
 
 ## Fonctionnalités V1
 
@@ -13,6 +11,7 @@ Logiciel indépendant, non affilié à Stardock.
 - Multi-moniteurs, hotkeys globaux, icône tray
 - Thèmes Neon Blue / Ice White / Obsidian
 - Paramètres : Général, Apparence, Règles, Raccourcis, À propos
+- Auto-update via GitHub Releases (`ASTRIX-Setup-*.exe`)
 - Installateur self-contained win-x64
 
 ## Prérequis (développement)
@@ -43,7 +42,16 @@ dotnet publish src/Astrix.App/Astrix.App.csproj -c Release -r win-x64 --self-con
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\AstrixSetup.iss
 ```
 
-Le setup est généré dans `installer/Output/ASTRIX-Setup-1.0.0.exe`.
+Le setup est généré dans `installer/Output/ASTRIX-Setup-1.1.0.exe`.
+
+## Publier une mise à jour
+
+1. Monte la version dans `src/Astrix.App/Astrix.App.csproj` et `installer/AstrixSetup.iss`.
+2. Rebuild + Inno Setup (commandes ci-dessus).
+3. Crée une **GitHub Release** taguée `vX.Y.Z` et joins `ASTRIX-Setup-X.Y.Z.exe`.
+4. Dépôt privé : dans ASTRIX → **À propos**, colle un PAT GitHub (scope `repo`).
+
+Au démarrage (ou via le tray), ASTRIX propose le téléchargement et lance l’installateur.
 
 ## Utilisation rapide
 
