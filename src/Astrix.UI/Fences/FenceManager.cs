@@ -246,7 +246,10 @@ public sealed class FenceManager : IDisposable
                     continue;
                 }
 
-                // Wait briefly for brand-new folders/files to settle (Explorer rename-on-create).
+                // Path may be a rename target — drop any previous temp name already in a fence.
+                // (e.g. "Nouveau dossier" → "Projets")
+                changed |= RemoveMissingAssignments();
+
                 WaitForPathReady(path);
                 if (_ruleEngine.AssignNewItem(_settings, path))
                 {
@@ -266,9 +269,25 @@ public sealed class FenceManager : IDisposable
             }
             else
             {
+                // Still refresh so renamed labels update if already assigned.
                 RefreshFenceContents();
             }
         });
+    }
+
+    private bool RemoveMissingAssignments()
+    {
+        var removed = false;
+        foreach (var fence in _settings.Fences)
+        {
+            if (!string.IsNullOrWhiteSpace(fence.PortalPath)) continue;
+            foreach (var tab in fence.Tabs)
+            {
+                removed |= tab.ItemPaths.RemoveAll(p => !File.Exists(p) && !Directory.Exists(p)) > 0;
+            }
+        }
+
+        return removed;
     }
 
     private bool RemovePathFromFences(string path)
