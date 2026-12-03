@@ -70,8 +70,22 @@ public partial class App : Application
 
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Paramètres", null, (_, _) => OpenSettings());
+        menu.Items.Add("Recherche (Ctrl+F)", null, (_, _) => _manager?.OpenSearch());
         menu.Items.Add("Nouvelle case", null, (_, _) => _manager?.CreateFence());
         menu.Items.Add("Auto-organiser", null, (_, _) => _manager?.AutoOrganizeDesktop());
+        menu.Items.Add("Tidy (aperçu)", null, (_, _) => _manager?.RunTidyWithPreview());
+        menu.Items.Add("Annuler le dernier Tidy", null, (_, _) => _manager?.UndoLastTidy());
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        var profiles = menu.Items.Add("Profils") as Forms.ToolStripMenuItem;
+        if (profiles is not null && _manager is not null)
+        {
+            foreach (var profile in _manager.Settings.Profiles)
+            {
+                var id = profile.Id;
+                profiles.DropDownItems.Add(profile.Name, null, (_, _) => _manager.SwitchProfile(id));
+            }
+        }
+
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Afficher / masquer", null, (_, _) => _manager?.ToggleVisible());
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -91,6 +105,8 @@ public partial class App : Application
         _hotkeys.Register(hk.ToggleVisibility, () => Dispatcher.Invoke(() => _manager.ToggleVisible()));
         _hotkeys.Register(hk.AutoOrganize, () => Dispatcher.Invoke(() => _manager.AutoOrganizeDesktop()));
         _hotkeys.Register(hk.OpenSettings, () => Dispatcher.Invoke(OpenSettings));
+        _hotkeys.Register(hk.Search, () => Dispatcher.Invoke(() => _manager.OpenSearch()));
+        _hotkeys.Register(hk.Tidy, () => Dispatcher.Invoke(() => _manager.RunTidyWithPreview()));
     }
 
     private void OpenSettings()

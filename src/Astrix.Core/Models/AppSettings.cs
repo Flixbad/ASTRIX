@@ -10,9 +10,15 @@ public sealed class AppSettings
     public string ActiveThemeId { get; set; } = ThemeDefinition.NeonBlueId;
     public GlobalFenceDefaults GlobalDefaults { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
+    public bool SnapToGrid { get; set; } = true;
+    public int GridSize { get; set; } = 20;
+    public bool EnableAnimations { get; set; } = true;
+    public string? ActiveProfileId { get; set; }
+    public List<DesktopProfile> Profiles { get; set; } = [];
     public List<FenceDefinition> Fences { get; set; } = [];
     public List<OrganizeRule> Rules { get; set; } = [];
     public List<ThemeDefinition> CustomThemes { get; set; } = [];
+    public List<TidyUndoEntry> LastTidyUndo { get; set; } = [];
 
     public static AppSettings CreateDefault()
     {

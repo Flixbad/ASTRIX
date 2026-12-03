@@ -46,6 +46,13 @@ public partial class SettingsWindow : Window
         HotkeyToggle.Text = settings.Hotkeys.ToggleVisibility;
         HotkeyOrganize.Text = settings.Hotkeys.AutoOrganize;
         HotkeySettings.Text = settings.Hotkeys.OpenSettings;
+        HotkeySearch.Text = settings.Hotkeys.Search;
+        HotkeyTidy.Text = settings.Hotkeys.Tidy;
+
+        SnapCheck.IsChecked = settings.SnapToGrid;
+        AnimationsCheck.IsChecked = settings.EnableAnimations;
+        GridSizeSlider.Value = settings.GridSize;
+        GridSizeLabel.Text = $"{settings.GridSize} px";
 
         var defaults = settings.GlobalDefaults ??= new GlobalFenceDefaults();
         GlobalIconSlider.Value = defaults.IconSize;
@@ -118,6 +125,12 @@ public partial class SettingsWindow : Window
             GlobalGlowLabel.Text = $"{GlobalGlowSlider.Value:0.##}";
     }
 
+    private void GridSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (GridSizeLabel is not null)
+            GridSizeLabel.Text = $"{(int)GridSizeSlider.Value} px";
+    }
+
     private void ApplyGlobals_Click(object sender, RoutedEventArgs e)
     {
         SaveGlobalDefaultsFromUi();
@@ -188,6 +201,11 @@ public partial class SettingsWindow : Window
         _settings.Hotkeys.ToggleVisibility = HotkeyToggle.Text.Trim();
         _settings.Hotkeys.AutoOrganize = HotkeyOrganize.Text.Trim();
         _settings.Hotkeys.OpenSettings = HotkeySettings.Text.Trim();
+        _settings.Hotkeys.Search = HotkeySearch.Text.Trim();
+        _settings.Hotkeys.Tidy = HotkeyTidy.Text.Trim();
+        _settings.SnapToGrid = SnapCheck.IsChecked == true;
+        _settings.EnableAnimations = AnimationsCheck.IsChecked == true;
+        _settings.GridSize = (int)GridSizeSlider.Value;
         SaveGlobalDefaultsFromUi();
         if (ThemeCombo.SelectedItem is ComboBoxItem { Tag: string themeId })
         {

@@ -337,16 +337,138 @@ public sealed class FenceManager : IDisposable
         }
     }
 
+    public void OpenSearch()
+    {
+        var win = new Astrix.UI.Dialogs.SearchWindow(
+            search: query =>
+            {
+                if (string.IsNullOrWhiteSpace(query)) return Array.Empty<Astrix.UI.Dialogs.SearchHit>();
+                var hits = new List<Astrix.UI.Dialogs.SearchHit>();
+                foreach (var fence in _settings.Fences)
+                {
+                    foreach (var tab in fence.Tabs)
+                    {
+                        IEnumerable<string> paths = !string.IsNullOrWhiteSpace(fence.PortalPath) && Directory.Exists(fence.PortalPath)
+                            ? DesktopFolderService.ListFolder(fence.PortalPath).Select(i => i.Path)
+                            : tab.ItemPaths;
+
+                        foreach (var path in paths)
+                        {
+                            var name = System.IO.Path.GetFileName(path);
+                            if (name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                                path.Contains(query, StringComparison.OrdinalIgnoreCase))
+                            {
+                                hits.Add(new Astrix.UI.Dialogs.SearchHit
+                                {
+                                    Path = path,
+                                    Name = name,
+                                    FenceTitle = fence.Title
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return hits.Take(200).ToList();
+            },
+            open: hit =>
+            {
+                DesktopFolderService.OpenItem(hit.Path);
+                foreach (var window in _windows)
+                {
+                    if (window.Definition.Title.Equals(hit.FenceTitle, StringComparison.OrdinalIgnoreCase))
+                    {
+                        window.ApplySearchFilter(hit.Name);
+                    }
+                }
+            });
+        win.Show();
+    }
+
+    public void RunTidyWithPreview()
+    {
+        var paths = DesktopFolderService.ListDesktopPaths();
+        var plan = _ruleEngine.BuildTidyPlan(_settings, paths);
+        var preview = new Astrix.UI.Dialogs.TidyWindow(plan)
+        {
+            Owner = Application.Current?.MainWindow
+        };
+        if (preview.ShowDialog() != true) return;
+
+        _settings.LastTidyUndo = _ruleEngine.ApplyTidyPlan(_settings, plan);
+        RefreshFenceContents();
+        _settings.HideDesktopIcons = true;
+        ApplyDesktopIconPolicy();
+        Save();
+        MessageBox.Show($"Tidy appliqué ({plan.Moves.Count}). Utilise « Annuler le dernier Tidy » dans le tray si besoin.",
+            "ASTRIX", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    public void UndoLastTidy()
+    {
+        if (_settings.LastTidyUndo.Count == 0)
+        {
+            MessageBox.Show("Aucun Tidy à annuler.", "ASTRIX", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        _ruleEngine.UndoTidy(_settings, _settings.LastTidyUndo);
+        _settings.LastTidyUndo.Clear();
+        RefreshFenceContents();
+        Save();
+    }
+
+    public void SwitchProfile(string profileId)
+    {
+        var profile = _settings.Profiles.FirstOrDefault(p => p.Id == profileId);
+        if (profile is null) return;
+
+        // Save current into active profile first
+        if (!string.IsNullOrWhiteSpace(_settings.ActiveProfileId))
+        {
+            var current = _settings.Profiles.FirstOrDefault(p => p.Id == _settings.ActiveProfileId);
+            if (current is not null)
+            {
+                var snapshot = DesktopProfile.FromSettings(current.Name, current.Kind, _settings);
+                snapshot.Id = current.Id;
+                var idx = _settings.Profiles.FindIndex(p => p.Id == current.Id);
+                _settings.Profiles[idx] = snapshot;
+            }
+        }
+
+        _settings.ActiveProfileId = profile.Id;
+        _settings.Fences = profile.Fences.Select(f => f.Clone()).ToList();
+        _settings.Rules = profile.Rules.Select(r => r.Clone()).ToList();
+        _settings.GlobalDefaults = profile.GlobalDefaults.Clone();
+        _settings.ActiveThemeId = profile.ActiveThemeId;
+        ReloadFrom(_settings);
+    }
+
     private FenceWindow CreateWindow(FenceDefinition fence)
     {
-        var window = new FenceWindow(fence);
+        var window = new FenceWindow(fence)
+        {
+            SnapEnabled = _settings.SnapToGrid,
+            GridSize = _settings.GridSize,
+            AnimationsEnabled = _settings.EnableAnimations
+        };
         window.ApplyDefinition(fence, ResolveTheme(fence));
         window.Changed += OnFenceChanged;
         window.RequestEdit += EditFence;
         window.RequestDelete += DeleteFence;
+        window.ItemTransferRequested += OnItemTransferRequested;
         window.Show();
         _windows.Add(window);
         return window;
+    }
+
+    private void OnItemTransferRequested(FenceWindow target, string path, string? sourceFenceId)
+    {
+        if (_ruleEngine.MoveItem(_settings, path, target.Definition.Id, target.Definition.ActiveTabId))
+        {
+            RefreshFenceContents();
+            Save();
+        }
     }
 
     private void OnFenceChanged(FenceWindow window)

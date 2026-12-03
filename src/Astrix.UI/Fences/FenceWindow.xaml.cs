@@ -10,6 +10,7 @@ using Astrix.Core.Models;
 using Astrix.Core.Services;
 using Astrix.Shell.Desktop;
 using Astrix.Shell.Shell;
+using Stretch = System.Windows.Media.Stretch;
 using Astrix.UI.Dialogs;
 using Astrix.UI.ViewModels;
 using DragEventArgs = System.Windows.DragEventArgs;
@@ -31,9 +32,15 @@ public partial class FenceWindow : Window
     private bool _ghostDimmed;
 
     public FenceDefinition Definition { get; private set; }
+    public bool SnapEnabled { get; set; } = true;
+    public int GridSize { get; set; } = 20;
+    public bool AnimationsEnabled { get; set; } = true;
+
     public event Action<FenceWindow>? Changed;
     public event Action<FenceWindow>? RequestEdit;
     public event Action<FenceWindow>? RequestDelete;
+    public event Action<FenceWindow, string, string?>? ItemTransferRequested;
+
     public FenceWindow(FenceDefinition definition)
     {
         InitializeComponent();
@@ -50,6 +57,7 @@ public partial class FenceWindow : Window
         LocationChanged += (_, _) => PersistGeometry();
         SizeChanged += (_, _) => PersistGeometry();
         Closed += (_, _) => DisposeWatcher();
+        Opacity = 0;
     }
 
     public void ApplyDefinition(FenceDefinition definition, ThemeDefinition theme)
@@ -71,7 +79,14 @@ public partial class FenceWindow : Window
         BuildTabs();
         ReloadItems();
         SetupWatcher();
+        ApplyBackground();
+        if (Definition.UseBlur)
+        {
+            AcrylicService.TryEnableAcrylic(this, true);
+        }
+
         ApplyGhostState(force: true);
+        PlayOpenAnimation();
     }
 
     private void ApplyTheme(ThemeDefinition theme)
@@ -88,7 +103,86 @@ public partial class FenceWindow : Window
         TitleText.Foreground = new SolidColorBrush(text);
         GlowEffect.Color = accent;
         GlowEffect.Opacity = Definition.GlowStrength * 0.7;
-        Opacity = Definition.Opacity;
+        if (!AnimationsEnabled || Opacity > 0.05)
+        {
+            Opacity = Definition.Opacity;
+        }
+
+        ApplyBackground();
+        if (IsLoaded)
+        {
+            AcrylicService.TryEnableAcrylic(this, Definition.UseBlur);
+        }
+    }
+
+    private void ApplyBackground()
+    {
+        string? imagePath = null;
+        if (Definition.MatchWallpaper)
+        {
+            imagePath = WallpaperService.GetWallpaperPath();
+        }
+        else if (!string.IsNullOrWhiteSpace(Definition.BackgroundImagePath) && File.Exists(Definition.BackgroundImagePath))
+        {
+            imagePath = Definition.BackgroundImagePath;
+        }
+
+        if (imagePath is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var bmp = new System.Windows.Media.Imaging.BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bmp.UriSource = new Uri(imagePath);
+            bmp.EndInit();
+            bmp.Freeze();
+            RootBorder.Background = new ImageBrush(bmp)
+            {
+                Stretch = Stretch.UniformToFill,
+                Opacity = 0.35
+            };
+        }
+        catch
+        {
+            // keep theme background
+        }
+    }
+
+    private void PlayOpenAnimation()
+    {
+        if (!AnimationsEnabled)
+        {
+            Opacity = Definition.Opacity;
+            return;
+        }
+
+        var anim = new System.Windows.Media.Animation.DoubleAnimation
+        {
+            From = 0,
+            To = Definition.Opacity,
+            Duration = TimeSpan.FromMilliseconds(220),
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase
+            {
+                EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut
+            }
+        };
+        BeginAnimation(OpacityProperty, anim);
+    }
+
+    private void PlayRollAnimation(bool rolledUp)
+    {
+        if (!AnimationsEnabled) return;
+        var anim = new System.Windows.Media.Animation.DoubleAnimation
+        {
+            To = rolledUp ? Math.Max(42, TitleBar.ActualHeight + 8) : Definition.Bounds.Height,
+            Duration = TimeSpan.FromMilliseconds(180),
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase()
+        };
+        BeginAnimation(HeightProperty, anim);
     }
 
     private void ApplyGeometry()
@@ -202,10 +296,24 @@ public partial class FenceWindow : Window
                 .Select(p => DesktopItemViewModel.FromPath(p, Definition.IconSize));
         }
 
+        var query = Definition.LocalSearchQuery?.Trim();
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            source = source.Where(i =>
+                i.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                Path.GetFileName(i.Path).Contains(query, StringComparison.OrdinalIgnoreCase));
+        }
+
         foreach (var item in source)
         {
             _items.Add(item);
         }
+    }
+
+    public void ApplySearchFilter(string? query)
+    {
+        Definition.LocalSearchQuery = query ?? string.Empty;
+        ReloadItems();
     }
 
     private void SetupWatcher()
@@ -245,10 +353,28 @@ public partial class FenceWindow : Window
     private void PersistGeometry()
     {
         if (!IsLoaded || Definition.IsRolledUp) return;
-        Definition.Bounds.X = Left;
-        Definition.Bounds.Y = Top;
-        Definition.Bounds.Width = Width;
-        Definition.Bounds.Height = Height;
+
+        var x = Left;
+        var y = Top;
+        var w = Width;
+        var h = Height;
+        if (SnapEnabled)
+        {
+            (x, y, w, h) = SnapService.SnapRect(x, y, w, h, Math.Max(8, GridSize));
+            if (Math.Abs(Left - x) > 0.5 || Math.Abs(Top - y) > 0.5 ||
+                Math.Abs(Width - w) > 0.5 || Math.Abs(Height - h) > 0.5)
+            {
+                Left = x;
+                Top = y;
+                Width = w;
+                Height = h;
+            }
+        }
+
+        Definition.Bounds.X = x;
+        Definition.Bounds.Y = y;
+        Definition.Bounds.Width = w;
+        Definition.Bounds.Height = h;
         Definition.MonitorId = MonitorLayout.FindMonitorId(Left + Width / 2, Top + 20, MonitorService.GetMonitors());
         Changed?.Invoke(this);
     }
@@ -282,11 +408,13 @@ public partial class FenceWindow : Window
             _rolledHeight = Height;
             Definition.Bounds.Height = Height;
             Definition.IsRolledUp = true;
+            PlayRollAnimation(true);
         }
         else
         {
             Definition.IsRolledUp = false;
             Definition.Bounds.Height = Math.Max(_rolledHeight, 160);
+            PlayRollAnimation(false);
         }
 
         ApplyGeometry();
@@ -321,8 +449,39 @@ public partial class FenceWindow : Window
             Changed?.Invoke(this);
         }));
         menu.Items.Add(new Separator());
+        menu.Items.Add(CreateMenu(Definition.MatchWallpaper ? "Désactiver fond wallpaper" : "Fond = wallpaper", () =>
+        {
+            Definition.MatchWallpaper = !Definition.MatchWallpaper;
+            if (Definition.MatchWallpaper) Definition.BackgroundImagePath = null;
+            ApplyBackground();
+            Changed?.Invoke(this);
+        }));
+        menu.Items.Add(CreateMenu("Choisir une image de fond…", ChooseBackgroundImage));
+        menu.Items.Add(CreateMenu("Retirer le fond", () =>
+        {
+            Definition.BackgroundImagePath = null;
+            Definition.MatchWallpaper = false;
+            ApplyDefinition(Definition, ThemeDefinition.GetOrDefault(Definition.ThemeId));
+            Changed?.Invoke(this);
+        }));
+        menu.Items.Add(new Separator());
         menu.Items.Add(CreateMenu("Supprimer la case", () => RequestDelete?.Invoke(this)));
         menu.IsOpen = true;
+    }
+
+    private void ChooseBackgroundImage()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = "Images|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            Definition.BackgroundImagePath = dialog.FileName;
+            Definition.MatchWallpaper = false;
+            ApplyBackground();
+            Changed?.Invoke(this);
+        }
     }
 
     private void SetPortal(string path)
@@ -432,10 +591,31 @@ public partial class FenceWindow : Window
         var tab = Definition.GetActiveTab();
         if (tab is null) return;
 
+        string? sourceFenceId = e.Data.GetDataPresent("AstrixFenceId")
+            ? e.Data.GetData("AstrixFenceId") as string
+            : null;
+
+        if (e.Data.GetDataPresent("AstrixItemPath") && e.Data.GetData("AstrixItemPath") is string transferPath)
+        {
+            if (!string.Equals(sourceFenceId, Definition.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                ItemTransferRequested?.Invoke(this, transferPath, sourceFenceId);
+                return;
+            }
+        }
+
         if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files)
         {
             foreach (var file in files)
             {
+                if (!string.IsNullOrWhiteSpace(sourceFenceId) &&
+                    !string.Equals(sourceFenceId, Definition.Id, StringComparison.OrdinalIgnoreCase) &&
+                    string.IsNullOrWhiteSpace(Definition.PortalPath))
+                {
+                    ItemTransferRequested?.Invoke(this, file, sourceFenceId);
+                    continue;
+                }
+
                 if (!string.IsNullOrWhiteSpace(Definition.PortalPath) && Directory.Exists(Definition.PortalPath))
                 {
                     try
@@ -478,6 +658,8 @@ public partial class FenceWindow : Window
         var data = new DataObject();
         data.SetData(typeof(DesktopItemViewModel), _dragItem);
         data.SetData(DataFormats.FileDrop, new[] { _dragItem.Path });
+        data.SetData("AstrixFenceId", Definition.Id);
+        data.SetData("AstrixItemPath", _dragItem.Path);
         DragDrop.DoDragDrop(this, data, DragDropEffects.Move | DragDropEffects.Copy);
         _dragItem = null;
     }

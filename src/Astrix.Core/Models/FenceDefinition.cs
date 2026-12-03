@@ -15,8 +15,11 @@ public sealed class FenceDefinition
     public double GlowStrength { get; set; } = 0.65;
     public int IconSize { get; set; } = 48;
     public string? PortalPath { get; set; }
+    public string? BackgroundImagePath { get; set; }
+    public bool MatchWallpaper { get; set; }
     public string ActiveTabId { get; set; } = string.Empty;
     public List<TabDefinition> Tabs { get; set; } = [];
+    public string LocalSearchQuery { get; set; } = string.Empty;
 
     public FenceDefinition EnsureDefaults()
     {
@@ -61,7 +64,10 @@ public sealed class FenceDefinition
         GlowStrength = GlowStrength,
         IconSize = IconSize,
         PortalPath = PortalPath,
+        BackgroundImagePath = BackgroundImagePath,
+        MatchWallpaper = MatchWallpaper,
         ActiveTabId = ActiveTabId,
-        Tabs = Tabs.Select(t => t.Clone()).ToList()
+        Tabs = Tabs.Select(t => t.Clone()).ToList(),
+        LocalSearchQuery = LocalSearchQuery
     };
 }

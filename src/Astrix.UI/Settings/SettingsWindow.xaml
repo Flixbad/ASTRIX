@@ -75,6 +75,15 @@
                         <TextBlock Text="Thème global" Margin="0,0,0,8" />
                         <ComboBox x:Name="ThemeCombo" Style="{StaticResource AstrixComboBoxStyle}" />
 
+                        <CheckBox x:Name="SnapCheck" Content="Aligner les cases sur une grille (snap)" Style="{StaticResource AstrixCheckBoxStyle}" Margin="0,16,0,0" />
+                        <CheckBox x:Name="AnimationsCheck" Content="Animations (ouverture / roll-up)" Style="{StaticResource AstrixCheckBoxStyle}" />
+                        <DockPanel Margin="0,8,0,6">
+                            <TextBlock Text="Taille de grille" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GridSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                        </DockPanel>
+                        <Slider x:Name="GridSizeSlider" Minimum="8" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True"
+                                ValueChanged="GridSizeSlider_ValueChanged" />
+
                         <TextBlock Text="Réglages pour toutes les cases" Margin="0,22,0,8" FontWeight="SemiBold" Foreground="#00AEEF" />
                         <DockPanel Margin="0,0,0,6">
                             <TextBlock Text="Taille des icônes" VerticalAlignment="Center" />
@@ -121,8 +130,8 @@
 
                     <StackPanel x:Name="PanelRules" Visibility="Collapsed">
                         <TextBlock Text="Règles" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock Text="Auto-organisation par motifs (*.exe, *.png, …)."
-                                   Foreground="#8A93A3" Margin="0,6,0,18" />
+                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,6,0,18"
+                                   Text="Modes : Pattern, NameContains, NewerThanDays, OlderThanDays, LargerThanMb, SmallerThanMb, Recent. Valeur = jours ou Mo." />
                         <DataGrid x:Name="RulesGrid"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="True"
@@ -135,11 +144,13 @@
                                   AlternatingRowBackground="#0E1218"
                                   Height="360">
                             <DataGrid.Columns>
-                                <DataGridCheckBoxColumn Header="On" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="50" />
-                                <DataGridTextColumn Header="Nom" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="140" />
-                                <DataGridTextColumn Header="Motif" Binding="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" Width="*" />
-                                <DataGridTextColumn Header="Priorité" Binding="{Binding Priority, UpdateSourceTrigger=PropertyChanged}" Width="80" />
-                                <DataGridTextColumn Header="Case Id" Binding="{Binding TargetFenceId, UpdateSourceTrigger=PropertyChanged}" Width="160" />
+                                <DataGridCheckBoxColumn Header="On" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="40" />
+                                <DataGridTextColumn Header="Nom" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="120" />
+                                <DataGridTextColumn Header="Mode" Binding="{Binding MatchMode, UpdateSourceTrigger=PropertyChanged}" Width="110" />
+                                <DataGridTextColumn Header="Motif / texte" Binding="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                                <DataGridTextColumn Header="Valeur" Binding="{Binding MatchValue, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                                <DataGridTextColumn Header="Priorité" Binding="{Binding Priority, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                                <DataGridTextColumn Header="Case Id" Binding="{Binding TargetFenceId, UpdateSourceTrigger=PropertyChanged}" Width="140" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
@@ -158,6 +169,8 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock Text="Nouvelle case" VerticalAlignment="Center" Margin="0,0,0,10" />
                             <TextBox x:Name="HotkeyNew" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
@@ -165,8 +178,12 @@
                             <TextBox x:Name="HotkeyToggle" Grid.Row="1" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
                             <TextBlock Grid.Row="2" Text="Auto-organiser" VerticalAlignment="Center" Margin="0,0,0,10" />
                             <TextBox x:Name="HotkeyOrganize" Grid.Row="2" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
-                            <TextBlock Grid.Row="3" Text="Paramètres" VerticalAlignment="Center" />
-                            <TextBox x:Name="HotkeySettings" Grid.Row="3" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" />
+                            <TextBlock Grid.Row="3" Text="Paramètres" VerticalAlignment="Center" Margin="0,0,0,10" />
+                            <TextBox x:Name="HotkeySettings" Grid.Row="3" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
+                            <TextBlock Grid.Row="4" Text="Recherche" VerticalAlignment="Center" Margin="0,0,0,10" />
+                            <TextBox x:Name="HotkeySearch" Grid.Row="4" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
+                            <TextBlock Grid.Row="5" Text="Tidy" VerticalAlignment="Center" />
+                            <TextBox x:Name="HotkeyTidy" Grid.Row="5" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" />
                         </Grid>
                     </StackPanel>
 
