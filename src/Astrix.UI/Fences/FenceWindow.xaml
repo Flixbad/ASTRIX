@@ -6,21 +6,21 @@
         AllowsTransparency="True"
         Background="Transparent"
         ShowInTaskbar="False"
-        ResizeMode="CanResizeWithGrip"
+        ResizeMode="CanResize"
         Topmost="False"
-        MinWidth="180"
-        MinHeight="120"
+        MinWidth="200"
+        MinHeight="140"
         PreviewKeyDown="Window_PreviewKeyDown"
         MouseEnter="Window_MouseEnter"
         MouseLeave="Window_MouseLeave">
     <Border x:Name="RootBorder"
             BorderThickness="1.5"
             CornerRadius="4"
-            ClipToBounds="True">
+            ClipToBounds="False">
         <Border.Effect>
             <DropShadowEffect x:Name="GlowEffect" BlurRadius="18" ShadowDepth="0" Color="#00AEEF" Opacity="0.45" />
         </Border.Effect>
-        <Grid>
+        <Grid x:Name="RootGrid" ClipToBounds="True">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -66,7 +66,7 @@
                           Grid.Row="2"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
-                          Padding="8,4,8,10"
+                          Padding="8,4,18,18"
                           AllowDrop="True"
                           Drop="Content_Drop"
                           DragOver="Content_DragOver">
@@ -78,7 +78,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="88" Margin="4" Padding="4"
+                            <Border Width="{Binding TileWidth}" Margin="4" Padding="4"
                                     Background="Transparent"
                                     Cursor="Hand"
                                     ToolTip="{Binding DisplayName}"
@@ -87,8 +87,11 @@
                                     MouseLeftButtonUp="Item_MouseLeftButtonUp"
                                     MouseRightButtonUp="Item_MouseRightButtonUp">
                                 <StackPanel>
-                                    <Image Source="{Binding Icon}" Width="48" Height="48"
-                                           HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image Source="{Binding Icon}"
+                                           Width="{Binding IconSize}"
+                                           Height="{Binding IconSize}"
+                                           HorizontalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
                                     <TextBlock Text="{Binding DisplayName}"
                                                TextAlignment="Center"
                                                TextWrapping="Wrap"
@@ -103,15 +106,36 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <Thumb x:Name="ResizeThumb"
-                   Grid.Row="2"
-                   Width="16" Height="16"
+            <!-- Poignées de redimensionnement (au-dessus du contenu) -->
+            <Thumb x:Name="ResizeRight"
+                   Grid.RowSpan="3"
+                   Width="8"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Stretch"
+                   Cursor="SizeWE"
+                   Panel.ZIndex="50"
+                   DragDelta="ResizeRight_DragDelta"
+                   Background="#2200AEEF" />
+            <Thumb x:Name="ResizeBottom"
+                   Grid.RowSpan="3"
+                   Height="8"
+                   HorizontalAlignment="Stretch"
+                   VerticalAlignment="Bottom"
+                   Cursor="SizeNS"
+                   Panel.ZIndex="50"
+                   DragDelta="ResizeBottom_DragDelta"
+                   Background="#2200AEEF" />
+            <Thumb x:Name="ResizeCorner"
+                   Grid.RowSpan="3"
+                   Width="22" Height="22"
                    HorizontalAlignment="Right"
                    VerticalAlignment="Bottom"
-                   Margin="0,0,2,2"
                    Cursor="SizeNWSE"
-                   DragDelta="ResizeThumb_DragDelta"
-                   Opacity="0.55" />
+                   Panel.ZIndex="60"
+                   DragDelta="ResizeCorner_DragDelta"
+                   Background="#6600AEEF"
+                   Opacity="0.9"
+                   ToolTip="Redimensionner la case" />
         </Grid>
     </Border>
 </Window>

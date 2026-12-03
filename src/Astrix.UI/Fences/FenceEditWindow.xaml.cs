@@ -19,6 +19,7 @@ public partial class FenceEditWindow : Window
         OpacitySlider.Value = _definition.Opacity;
         GlowSlider.Value = _definition.GlowStrength;
         IconSlider.Value = _definition.IconSize;
+        IconSizeLabel.Text = $"{_definition.IconSize} px";
         GhostCheck.IsChecked = _definition.GhostMode;
         BlurCheck.IsChecked = _definition.UseBlur;
         LockCheck.IsChecked = _definition.IsLocked;
@@ -59,6 +60,14 @@ public partial class FenceEditWindow : Window
 
         DialogResult = true;
         Close();
+    }
+
+    private void IconSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (IconSizeLabel is not null)
+        {
+            IconSizeLabel.Text = $"{(int)IconSlider.Value} px";
+        }
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

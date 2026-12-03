@@ -34,8 +34,12 @@
                 <TextBlock Text="Intensité du glow" Margin="0,16,0,6" />
                 <Slider x:Name="GlowSlider" Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" />
 
-                <TextBlock Text="Taille des icônes" Margin="0,16,0,6" />
-                <Slider x:Name="IconSlider" Minimum="32" Maximum="96" TickFrequency="8" IsSnapToTickEnabled="True" />
+                <DockPanel Margin="0,16,0,6">
+                    <TextBlock Text="Taille des icônes" VerticalAlignment="Center" />
+                    <TextBlock x:Name="IconSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                </DockPanel>
+                <Slider x:Name="IconSlider" Minimum="32" Maximum="96" TickFrequency="8" IsSnapToTickEnabled="True"
+                        ValueChanged="IconSlider_ValueChanged" />
 
                 <CheckBox x:Name="GhostCheck" Content="Mode Ghost (discret hors survol)" Margin="0,16,0,8" Foreground="#F5F7FA" />
                 <CheckBox x:Name="BlurCheck" Content="Flou / frost (visuel)" Margin="0,0,0,8" Foreground="#F5F7FA" />

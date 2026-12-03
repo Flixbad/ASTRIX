@@ -14,15 +14,7 @@ public partial class RecycleBinAnchor : Window
         Loaded += (_, _) =>
         {
             DesktopWindowService.PinToDesktop(this);
-            try
-            {
-                // CLSID Corbeille Windows
-                IconImage.Source = ShellIconService.GetIcon("::{645FF040-5081-101B-9F08-00AA002F954E}", 48);
-            }
-            catch
-            {
-                // fallback: leave empty
-            }
+            IconImage.Source = ShellIconService.GetRecycleBinIcon(48);
 
             var monitors = MonitorService.GetMonitors();
             var primary = monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors.First();

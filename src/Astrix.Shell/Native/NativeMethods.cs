@@ -29,8 +29,11 @@ internal static class NativeMethods
     public const uint SHGFI_LARGEICON = 0x000000000;
     public const uint SHGFI_USEFILEATTRIBUTES = 0x000000010;
     public const uint SHGFI_DISPLAYNAME = 0x000000200;
+    public const uint SHGFI_SYSICONINDEX = 0x000004000;
     public const uint FILE_ATTRIBUTE_NORMAL = 0x80;
     public const uint FILE_ATTRIBUTE_DIRECTORY = 0x10;
+
+    public const uint ILD_TRANSPARENT = 0x00000001;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct WINDOWPOS
@@ -79,6 +82,12 @@ internal static class NativeMethods
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr SHGetFileInfo(string pszPath, uint dwFileAttributes, ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    public static extern int ExtractIconEx(string lpszFile, int nIconIndex, out IntPtr phiconLarge, out IntPtr phiconSmall, int nIcons);
+
+    [DllImport("comctl32.dll", SetLastError = true)]
+    public static extern IntPtr ImageList_GetIcon(IntPtr himl, int i, uint flags);
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);

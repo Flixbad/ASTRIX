@@ -10,6 +10,7 @@ public sealed class DesktopItemViewModel : INotifyPropertyChanged
     private ImageSource? _icon;
     private string _displayName = string.Empty;
     private bool _isSelected;
+    private double _iconSize = 48;
 
     public required string Path { get; init; }
 
@@ -24,6 +25,19 @@ public sealed class DesktopItemViewModel : INotifyPropertyChanged
         get => _icon;
         set { _icon = value; OnPropertyChanged(); }
     }
+
+    public double IconSize
+    {
+        get => _iconSize;
+        set
+        {
+            _iconSize = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(TileWidth));
+        }
+    }
+
+    public double TileWidth => IconSize + 40;
 
     public bool IsDirectory { get; init; }
 
@@ -41,6 +55,7 @@ public sealed class DesktopItemViewModel : INotifyPropertyChanged
             Path = path,
             IsDirectory = isDir,
             DisplayName = ShellIconService.GetDisplayName(path),
+            IconSize = iconSize,
             Icon = ShellIconService.GetIcon(path, iconSize)
         };
     }
@@ -51,6 +66,7 @@ public sealed class DesktopItemViewModel : INotifyPropertyChanged
             Path = item.Path,
             IsDirectory = item.IsDirectory,
             DisplayName = item.Name,
+            IconSize = iconSize,
             Icon = ShellIconService.GetIcon(item.Path, iconSize)
         };
 

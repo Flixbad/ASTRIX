@@ -112,7 +112,12 @@ public partial class FenceWindow : Window
             RollButton.Content = "▾";
         }
 
-        ResizeThumb.Visibility = Definition.IsLocked ? Visibility.Collapsed : Visibility.Visible;
+        var resizeVisibility = Definition.IsLocked || Definition.IsRolledUp
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        ResizeRight.Visibility = resizeVisibility;
+        ResizeBottom.Visibility = resizeVisibility;
+        ResizeCorner.Visibility = resizeVisibility;
     }
 
     private void BuildTabs()
@@ -335,7 +340,21 @@ public partial class FenceWindow : Window
         return item;
     }
 
-    private void ResizeThumb_DragDelta(object sender, DragDeltaEventArgs e)
+    private void ResizeRight_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (Definition.IsLocked || Definition.IsRolledUp) return;
+        Width = Math.Max(MinWidth, Width + e.HorizontalChange);
+        PersistGeometry();
+    }
+
+    private void ResizeBottom_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (Definition.IsLocked || Definition.IsRolledUp) return;
+        Height = Math.Max(MinHeight, Height + e.VerticalChange);
+        PersistGeometry();
+    }
+
+    private void ResizeCorner_DragDelta(object sender, DragDeltaEventArgs e)
     {
         if (Definition.IsLocked || Definition.IsRolledUp) return;
         Width = Math.Max(MinWidth, Width + e.HorizontalChange);
