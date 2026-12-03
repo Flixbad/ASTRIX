@@ -66,7 +66,7 @@
                           Grid.Row="2"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
-                          Padding="8,4,18,18"
+                          Padding="12,8,12,12"
                           AllowDrop="True"
                           Drop="Content_Drop"
                           DragOver="Content_DragOver">
@@ -106,36 +106,36 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <!-- Poignées de redimensionnement (au-dessus du contenu) -->
-            <Thumb x:Name="ResizeRight"
-                   Grid.RowSpan="3"
-                   Width="8"
-                   HorizontalAlignment="Right"
-                   VerticalAlignment="Stretch"
-                   Cursor="SizeWE"
-                   Panel.ZIndex="50"
-                   DragDelta="ResizeRight_DragDelta"
-                   Background="#2200AEEF" />
-            <Thumb x:Name="ResizeBottom"
-                   Grid.RowSpan="3"
-                   Height="8"
-                   HorizontalAlignment="Stretch"
-                   VerticalAlignment="Bottom"
-                   Cursor="SizeNS"
-                   Panel.ZIndex="50"
-                   DragDelta="ResizeBottom_DragDelta"
-                   Background="#2200AEEF" />
-            <Thumb x:Name="ResizeCorner"
-                   Grid.RowSpan="3"
-                   Width="22" Height="22"
-                   HorizontalAlignment="Right"
-                   VerticalAlignment="Bottom"
-                   Cursor="SizeNWSE"
-                   Panel.ZIndex="60"
-                   DragDelta="ResizeCorner_DragDelta"
-                   Background="#6600AEEF"
-                   Opacity="0.9"
-                   ToolTip="Redimensionner la case" />
+            <!-- Cadre de rognage (visible au survol) -->
+            <Border x:Name="CropFrame"
+                    Grid.RowSpan="3"
+                    BorderBrush="#AA00AEEF"
+                    BorderThickness="1"
+                    Background="Transparent"
+                    IsHitTestVisible="False"
+                    Opacity="0"
+                    Panel.ZIndex="40" />
+
+            <!-- Bords : largeur / hauteur comme un crop -->
+            <Thumb x:Name="ResizeLeft" Grid.RowSpan="3" Width="10" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                   Cursor="SizeWE" Panel.ZIndex="55" DragDelta="ResizeLeft_DragDelta" Background="#3300AEEF" />
+            <Thumb x:Name="ResizeRight" Grid.RowSpan="3" Width="10" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                   Cursor="SizeWE" Panel.ZIndex="55" DragDelta="ResizeRight_DragDelta" Background="#3300AEEF" />
+            <Thumb x:Name="ResizeTop" Grid.RowSpan="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                   Cursor="SizeNS" Panel.ZIndex="55" DragDelta="ResizeTop_DragDelta" Background="#3300AEEF" />
+            <Thumb x:Name="ResizeBottom" Grid.RowSpan="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
+                   Cursor="SizeNS" Panel.ZIndex="55" DragDelta="ResizeBottom_DragDelta" Background="#3300AEEF" />
+
+            <!-- Coins -->
+            <Thumb x:Name="ResizeTopLeft" Grid.RowSpan="3" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Top"
+                   Cursor="SizeNWSE" Panel.ZIndex="70" DragDelta="ResizeTopLeft_DragDelta" Background="#CC00AEEF" />
+            <Thumb x:Name="ResizeTopRight" Grid.RowSpan="3" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top"
+                   Cursor="SizeNESW" Panel.ZIndex="70" DragDelta="ResizeTopRight_DragDelta" Background="#CC00AEEF" />
+            <Thumb x:Name="ResizeBottomLeft" Grid.RowSpan="3" Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                   Cursor="SizeNESW" Panel.ZIndex="70" DragDelta="ResizeBottomLeft_DragDelta" Background="#CC00AEEF" />
+            <Thumb x:Name="ResizeBottomRight" Grid.RowSpan="3" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                   Cursor="SizeNWSE" Panel.ZIndex="70" DragDelta="ResizeBottomRight_DragDelta"
+                   Background="#EE00AEEF" ToolTip="Redimensionner (largeur + hauteur)" />
         </Grid>
     </Border>
 </Window>

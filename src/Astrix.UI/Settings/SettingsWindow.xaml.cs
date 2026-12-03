@@ -17,13 +17,15 @@ public partial class SettingsWindow : Window
     private readonly Action _onApplied;
     private readonly Action _onNewFence;
     private readonly Action _onAutoOrganize;
+    private readonly Action? _onApplyGlobals;
 
     public SettingsWindow(
         AppSettings settings,
         SettingsStore store,
         Action onApplied,
         Action onNewFence,
-        Action onAutoOrganize)
+        Action onAutoOrganize,
+        Action? onApplyGlobals = null)
     {
         InitializeComponent();
         _settings = settings;
@@ -31,6 +33,7 @@ public partial class SettingsWindow : Window
         _onApplied = onApplied;
         _onNewFence = onNewFence;
         _onAutoOrganize = onAutoOrganize;
+        _onApplyGlobals = onApplyGlobals;
         _rules = new ObservableCollection<OrganizeRule>(settings.Rules.Select(r => r.Clone()));
 
         StartWithWindowsCheck.IsChecked = settings.StartWithWindows;
@@ -43,6 +46,16 @@ public partial class SettingsWindow : Window
         HotkeyToggle.Text = settings.Hotkeys.ToggleVisibility;
         HotkeyOrganize.Text = settings.Hotkeys.AutoOrganize;
         HotkeySettings.Text = settings.Hotkeys.OpenSettings;
+
+        var defaults = settings.GlobalDefaults ??= new GlobalFenceDefaults();
+        GlobalIconSlider.Value = defaults.IconSize;
+        GlobalOpacitySlider.Value = defaults.Opacity;
+        GlobalGlowSlider.Value = defaults.GlowStrength;
+        GlobalGhostCheck.IsChecked = defaults.GhostMode;
+        GlobalBlurCheck.IsChecked = defaults.UseBlur;
+        GlobalIconSizeLabel.Text = $"{defaults.IconSize} px";
+        GlobalOpacityLabel.Text = $"{defaults.Opacity:0.##}";
+        GlobalGlowLabel.Text = $"{defaults.GlowStrength:0.##}";
 
         var themes = ThemeDefinition.BuiltIn.Concat(settings.CustomThemes).ToList();
         foreach (var theme in themes)
@@ -87,6 +100,42 @@ public partial class SettingsWindow : Window
 
     private void AutoOrganize_Click(object sender, RoutedEventArgs e) => _onAutoOrganize();
 
+    private void GlobalIconSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (GlobalIconSizeLabel is not null)
+            GlobalIconSizeLabel.Text = $"{(int)GlobalIconSlider.Value} px";
+    }
+
+    private void GlobalOpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (GlobalOpacityLabel is not null)
+            GlobalOpacityLabel.Text = $"{GlobalOpacitySlider.Value:0.##}";
+    }
+
+    private void GlobalGlowSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (GlobalGlowLabel is not null)
+            GlobalGlowLabel.Text = $"{GlobalGlowSlider.Value:0.##}";
+    }
+
+    private void ApplyGlobals_Click(object sender, RoutedEventArgs e)
+    {
+        SaveGlobalDefaultsFromUi();
+        foreach (var fence in _settings.Fences)
+        {
+            _settings.GlobalDefaults.ApplyTo(fence);
+            if (ThemeCombo.SelectedItem is ComboBoxItem { Tag: string themeId })
+            {
+                fence.ThemeId = themeId;
+            }
+        }
+
+        _store.Save(_settings);
+        _onApplyGlobals?.Invoke();
+        _onApplied();
+        MessageBox.Show("Réglages appliqués à toutes les cases.", "ASTRIX", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void Export_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new SaveFileDialog
@@ -120,6 +169,8 @@ public partial class SettingsWindow : Window
         _settings.ActiveThemeId = imported.ActiveThemeId;
         _settings.StartWithWindows = imported.StartWithWindows;
         _settings.HideDesktopIcons = imported.HideDesktopIcons;
+        _settings.AutoOrganizeLive = imported.AutoOrganizeLive;
+        _settings.GlobalDefaults = imported.GlobalDefaults ?? new GlobalFenceDefaults();
         _settings.CustomThemes = imported.CustomThemes;
         _store.Save(_settings);
         _onApplied();
@@ -137,6 +188,7 @@ public partial class SettingsWindow : Window
         _settings.Hotkeys.ToggleVisibility = HotkeyToggle.Text.Trim();
         _settings.Hotkeys.AutoOrganize = HotkeyOrganize.Text.Trim();
         _settings.Hotkeys.OpenSettings = HotkeySettings.Text.Trim();
+        SaveGlobalDefaultsFromUi();
         if (ThemeCombo.SelectedItem is ComboBoxItem { Tag: string themeId })
         {
             _settings.ActiveThemeId = themeId;
@@ -144,6 +196,16 @@ public partial class SettingsWindow : Window
 
         _store.Save(_settings);
         _onApplied();
+    }
+
+    private void SaveGlobalDefaultsFromUi()
+    {
+        _settings.GlobalDefaults ??= new GlobalFenceDefaults();
+        _settings.GlobalDefaults.IconSize = (int)GlobalIconSlider.Value;
+        _settings.GlobalDefaults.Opacity = GlobalOpacitySlider.Value;
+        _settings.GlobalDefaults.GlowStrength = GlobalGlowSlider.Value;
+        _settings.GlobalDefaults.GhostMode = GlobalGhostCheck.IsChecked == true;
+        _settings.GlobalDefaults.UseBlur = GlobalBlurCheck.IsChecked == true;
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

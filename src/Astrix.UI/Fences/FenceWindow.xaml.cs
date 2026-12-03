@@ -112,12 +112,21 @@ public partial class FenceWindow : Window
             RollButton.Content = "▾";
         }
 
-        var resizeVisibility = Definition.IsLocked || Definition.IsRolledUp
-            ? Visibility.Collapsed
-            : Visibility.Visible;
-        ResizeRight.Visibility = resizeVisibility;
-        ResizeBottom.Visibility = resizeVisibility;
-        ResizeCorner.Visibility = resizeVisibility;
+        SetResizeHandlesVisible(!(Definition.IsLocked || Definition.IsRolledUp));
+    }
+
+    private void SetResizeHandlesVisible(bool visible)
+    {
+        var vis = visible ? Visibility.Visible : Visibility.Collapsed;
+        ResizeLeft.Visibility = vis;
+        ResizeRight.Visibility = vis;
+        ResizeTop.Visibility = vis;
+        ResizeBottom.Visibility = vis;
+        ResizeTopLeft.Visibility = vis;
+        ResizeTopRight.Visibility = vis;
+        ResizeBottomLeft.Visibility = vis;
+        ResizeBottomRight.Visibility = vis;
+        CropFrame.Opacity = visible && IsMouseOver ? 1 : 0;
     }
 
     private void BuildTabs()
@@ -340,25 +349,73 @@ public partial class FenceWindow : Window
         return item;
     }
 
-    private void ResizeRight_DragDelta(object sender, DragDeltaEventArgs e)
-    {
-        if (Definition.IsLocked || Definition.IsRolledUp) return;
-        Width = Math.Max(MinWidth, Width + e.HorizontalChange);
-        PersistGeometry();
-    }
+    private void ResizeRight_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(right: e.HorizontalChange);
 
-    private void ResizeBottom_DragDelta(object sender, DragDeltaEventArgs e)
-    {
-        if (Definition.IsLocked || Definition.IsRolledUp) return;
-        Height = Math.Max(MinHeight, Height + e.VerticalChange);
-        PersistGeometry();
-    }
+    private void ResizeLeft_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(left: e.HorizontalChange);
 
-    private void ResizeCorner_DragDelta(object sender, DragDeltaEventArgs e)
+    private void ResizeBottom_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(bottom: e.VerticalChange);
+
+    private void ResizeTop_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(top: e.VerticalChange);
+
+    private void ResizeTopLeft_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(left: e.HorizontalChange, top: e.VerticalChange);
+
+    private void ResizeTopRight_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(right: e.HorizontalChange, top: e.VerticalChange);
+
+    private void ResizeBottomLeft_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(left: e.HorizontalChange, bottom: e.VerticalChange);
+
+    private void ResizeBottomRight_DragDelta(object sender, DragDeltaEventArgs e) =>
+        ResizeFromEdges(right: e.HorizontalChange, bottom: e.VerticalChange);
+
+    private void ResizeFromEdges(double left = 0, double top = 0, double right = 0, double bottom = 0)
     {
         if (Definition.IsLocked || Definition.IsRolledUp) return;
-        Width = Math.Max(MinWidth, Width + e.HorizontalChange);
-        Height = Math.Max(MinHeight, Height + e.VerticalChange);
+
+        var newLeft = Left;
+        var newTop = Top;
+        var newWidth = Width;
+        var newHeight = Height;
+
+        if (Math.Abs(right) > 0.01)
+        {
+            newWidth = Math.Max(MinWidth, Width + right);
+        }
+
+        if (Math.Abs(bottom) > 0.01)
+        {
+            newHeight = Math.Max(MinHeight, Height + bottom);
+        }
+
+        if (Math.Abs(left) > 0.01)
+        {
+            var proposedWidth = Width - left;
+            if (proposedWidth >= MinWidth)
+            {
+                newLeft = Left + left;
+                newWidth = proposedWidth;
+            }
+        }
+
+        if (Math.Abs(top) > 0.01)
+        {
+            var proposedHeight = Height - top;
+            if (proposedHeight >= MinHeight)
+            {
+                newTop = Top + top;
+                newHeight = proposedHeight;
+            }
+        }
+
+        Left = newLeft;
+        Top = newTop;
+        Width = newWidth;
+        Height = newHeight;
         PersistGeometry();
     }
 
@@ -495,9 +552,20 @@ public partial class FenceWindow : Window
         }
     }
 
-    private void Window_MouseEnter(object sender, MouseEventArgs e) => ApplyGhostState(hovered: true);
+    private void Window_MouseEnter(object sender, MouseEventArgs e)
+    {
+        ApplyGhostState(hovered: true);
+        if (!Definition.IsLocked && !Definition.IsRolledUp)
+        {
+            CropFrame.Opacity = 1;
+        }
+    }
 
-    private void Window_MouseLeave(object sender, MouseEventArgs e) => ApplyGhostState(hovered: false);
+    private void Window_MouseLeave(object sender, MouseEventArgs e)
+    {
+        ApplyGhostState(hovered: false);
+        CropFrame.Opacity = 0;
+    }
 
     private void ApplyGhostState(bool hovered = false, bool force = false)
     {

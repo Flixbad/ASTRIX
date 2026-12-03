@@ -112,7 +112,8 @@ public partial class App : Application
                 SetupHotkeys();
             },
             onNewFence: () => _manager.CreateFence(),
-            onAutoOrganize: () => _manager.AutoOrganizeDesktop());
+            onAutoOrganize: () => _manager.AutoOrganizeDesktop(),
+            onApplyGlobals: () => _manager.ReloadFrom(_manager.Settings));
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
     }

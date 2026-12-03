@@ -8,6 +8,7 @@ public sealed class AppSettings
     public bool AutoOrganizeLive { get; set; } = true;
     public bool FencesVisible { get; set; } = true;
     public string ActiveThemeId { get; set; } = ThemeDefinition.NeonBlueId;
+    public GlobalFenceDefaults GlobalDefaults { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
     public List<FenceDefinition> Fences { get; set; } = [];
     public List<OrganizeRule> Rules { get; set; } = [];

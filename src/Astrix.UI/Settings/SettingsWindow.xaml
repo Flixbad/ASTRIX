@@ -70,15 +70,48 @@
 
                     <StackPanel x:Name="PanelAppearance" Visibility="Collapsed">
                         <TextBlock Text="Apparence" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock Text="Thèmes blanc / bleu alignés sur l’identité ASTRIX."
+                        <TextBlock Text="Thèmes et réglages appliqués à toutes les cases."
                                    Foreground="#8A93A3" Margin="0,6,0,18" />
                         <TextBlock Text="Thème global" Margin="0,0,0,8" />
                         <ComboBox x:Name="ThemeCombo" Style="{StaticResource AstrixComboBoxStyle}" />
-                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,10,0,0"
-                                   Text="Pour la largeur et la hauteur d’une case : menu ☰ de la case → Modifier la case." />
+
+                        <TextBlock Text="Réglages pour toutes les cases" Margin="0,22,0,8" FontWeight="SemiBold" Foreground="#00AEEF" />
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="Taille des icônes" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GlobalIconSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                        </DockPanel>
+                        <Slider x:Name="GlobalIconSlider" Minimum="32" Maximum="96" TickFrequency="8" IsSnapToTickEnabled="True"
+                                ValueChanged="GlobalIconSlider_ValueChanged" />
+
+                        <DockPanel Margin="0,14,0,6">
+                            <TextBlock Text="Opacité des cases" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GlobalOpacityLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                        </DockPanel>
+                        <Slider x:Name="GlobalOpacitySlider" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                ValueChanged="GlobalOpacitySlider_ValueChanged" />
+
+                        <DockPanel Margin="0,14,0,6">
+                            <TextBlock Text="Intensité du glow" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GlobalGlowLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                        </DockPanel>
+                        <Slider x:Name="GlobalGlowSlider" Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                ValueChanged="GlobalGlowSlider_ValueChanged" />
+
+                        <CheckBox x:Name="GlobalGhostCheck" Content="Mode Ghost sur toutes les cases" Style="{StaticResource AstrixCheckBoxStyle}" Margin="0,12,0,0" />
+                        <CheckBox x:Name="GlobalBlurCheck" Content="Flou / frost sur toutes les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
+
+                        <Button Content="Appliquer ces réglages à toutes les cases"
+                                Style="{StaticResource AstrixButtonStyle}"
+                                Margin="0,16,0,0"
+                                HorizontalAlignment="Left"
+                                Click="ApplyGlobals_Click" />
+
+                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,12,0,0"
+                                   Text="Astuce : sur une case, tire les bords ou les coins bleus pour changer largeur et hauteur (comme un rognage)." />
+
                         <Border Margin="0,18,0,0" Padding="16" Background="#12151A" BorderBrush="#3300AEEF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="Aperçu" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <TextBlock Text="Aperçu thème" FontWeight="SemiBold" Margin="0,0,0,8" />
                                 <Border x:Name="ThemePreview" Height="90" CornerRadius="4" BorderThickness="1.5" Padding="12">
                                     <TextBlock x:Name="ThemePreviewText" Text="ASTRIX FENCE" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" />
                                 </Border>

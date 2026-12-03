@@ -82,6 +82,8 @@ public sealed class FenceManager : IDisposable
             MonitorId = primary.Id,
             ThemeId = _settings.ActiveThemeId
         }.EnsureDefaults();
+        _settings.GlobalDefaults ??= new GlobalFenceDefaults();
+        _settings.GlobalDefaults.ApplyTo(fence);
 
         _settings.Fences.Add(fence);
         var window = CreateWindow(fence);
