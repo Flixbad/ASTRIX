@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>..\..\assets\astrix.ico</ApplicationIcon>
+    <RootNamespace>Astrix.App</RootNamespace>
+    <AssemblyName>Astrix</AssemblyName>
+    <Product>ASTRIX</Product>
+    <Company>ASTRIX</Company>
+    <Version>1.0.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Astrix.Core\Astrix.Core.csproj" />
+    <ProjectReference Include="..\Astrix.Shell\Astrix.Shell.csproj" />
+    <ProjectReference Include="..\Astrix.UI\Astrix.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\astrix-logo.png" Link="Assets\astrix-logo.png" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Astrix.UI</RootNamespace>
+    <AssemblyName>Astrix.UI</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Astrix.Core\Astrix.Core.csproj" />
+    <ProjectReference Include="..\Astrix.Shell\Astrix.Shell.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\astrix-logo.png" Link="Assets\astrix-logo.png" />
+  </ItemGroup>
+</Project>

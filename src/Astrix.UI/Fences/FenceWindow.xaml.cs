@@ -1,0 +1,509 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Astrix.Core.Models;
+using Astrix.Core.Services;
+using Astrix.Shell.Desktop;
+using Astrix.Shell.Shell;
+using Astrix.UI.Dialogs;
+using Astrix.UI.ViewModels;
+using DragEventArgs = System.Windows.DragEventArgs;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using MouseEventArgs = System.Windows.Input.MouseEventArgs;
+using Point = System.Windows.Point;
+
+namespace Astrix.UI.Fences;
+
+public partial class FenceWindow : Window
+{
+    private readonly ObservableCollection<DesktopItemViewModel> _items = [];
+    private FileSystemWatcher? _watcher;
+    private readonly DispatcherTimer _reloadTimer;
+    private Point _dragStart;
+    private DesktopItemViewModel? _dragItem;
+    private bool _isDraggingWindow;
+    private double _rolledHeight = 280;
+    private bool _ghostDimmed;
+
+    public FenceDefinition Definition { get; private set; }
+    public event Action<FenceWindow>? Changed;
+    public event Action<FenceWindow>? RequestEdit;
+    public event Action<FenceWindow>? RequestDelete;
+    public FenceWindow(FenceDefinition definition)
+    {
+        InitializeComponent();
+        Definition = definition.EnsureDefaults();
+        ItemsHost.ItemsSource = _items;
+        _reloadTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _reloadTimer.Tick += (_, _) =>
+        {
+            _reloadTimer.Stop();
+            ReloadItems();
+        };
+
+        Loaded += OnLoaded;
+        LocationChanged += (_, _) => PersistGeometry();
+        SizeChanged += (_, _) => PersistGeometry();
+        Closed += (_, _) => DisposeWatcher();
+    }
+
+    public void ApplyDefinition(FenceDefinition definition, ThemeDefinition theme)
+    {
+        Definition = definition.EnsureDefaults();
+        TitleText.Text = Definition.Title;
+        ApplyTheme(theme);
+        ApplyGeometry();
+        BuildTabs();
+        ReloadItems();
+        SetupWatcher();
+        ApplyGhostState(force: true);
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        DesktopWindowService.PinToDesktop(this);
+        ApplyGeometry();
+        BuildTabs();
+        ReloadItems();
+        SetupWatcher();
+        ApplyGhostState(force: true);
+    }
+
+    private void ApplyTheme(ThemeDefinition theme)
+    {
+        var bg = (Color)ColorConverter.ConvertFromString(theme.Background)!;
+        var accent = (Color)ColorConverter.ConvertFromString(theme.Accent)!;
+        var text = (Color)ColorConverter.ConvertFromString(theme.Text)!;
+        var title = (Color)ColorConverter.ConvertFromString(theme.TitleBar)!;
+        var border = (Color)ColorConverter.ConvertFromString(theme.Border)!;
+
+        RootBorder.Background = new SolidColorBrush(bg);
+        RootBorder.BorderBrush = new SolidColorBrush(border);
+        TitleBar.Background = new SolidColorBrush(title);
+        TitleText.Foreground = new SolidColorBrush(text);
+        GlowEffect.Color = accent;
+        GlowEffect.Opacity = Definition.GlowStrength * 0.7;
+        Opacity = Definition.Opacity;
+    }
+
+    private void ApplyGeometry()
+    {
+        Left = Definition.Bounds.X;
+        Top = Definition.Bounds.Y;
+        Width = Definition.Bounds.Width;
+        if (Definition.IsRolledUp)
+        {
+            _rolledHeight = Math.Max(Definition.Bounds.Height, 160);
+            Height = TitleBar.ActualHeight > 0 ? TitleBar.ActualHeight + 8 : 42;
+            ContentScroller.Visibility = Visibility.Collapsed;
+            TabsScroller.Visibility = Visibility.Collapsed;
+            RollButton.Content = "▸";
+        }
+        else
+        {
+            Height = Definition.Bounds.Height;
+            ContentScroller.Visibility = Visibility.Visible;
+            TabsScroller.Visibility = Visibility.Visible;
+            RollButton.Content = "▾";
+        }
+
+        ResizeThumb.Visibility = Definition.IsLocked ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void BuildTabs()
+    {
+        TabsPanel.Children.Clear();
+        foreach (var tab in Definition.Tabs)
+        {
+            var btn = new Button
+            {
+                Content = tab.Name,
+                Tag = tab.Id,
+                Margin = new Thickness(0, 0, 6, 0),
+                Padding = new Thickness(10, 4, 10, 4),
+                Cursor = Cursors.Hand,
+                BorderThickness = new Thickness(1),
+                Background = tab.Id == Definition.ActiveTabId
+                    ? new SolidColorBrush(Color.FromArgb(60, 0, 174, 239))
+                    : Brushes.Transparent,
+                Foreground = new SolidColorBrush(Colors.White),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(120, 0, 174, 239))
+            };
+            btn.Click += (_, _) =>
+            {
+                Definition.ActiveTabId = tab.Id;
+                BuildTabs();
+                ReloadItems();
+                Changed?.Invoke(this);
+            };
+            TabsPanel.Children.Add(btn);
+        }
+
+        var add = new Button
+        {
+            Content = "+",
+            Width = 28,
+            Padding = new Thickness(0),
+            Cursor = Cursors.Hand,
+            ToolTip = "Ajouter un onglet",
+            Background = Brushes.Transparent,
+            Foreground = new SolidColorBrush(Color.FromRgb(0, 174, 239)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(100, 0, 174, 239)),
+            BorderThickness = new Thickness(1)
+        };
+        add.Click += (_, _) =>
+        {
+            var tab = new TabDefinition { Name = $"Onglet {Definition.Tabs.Count + 1}" };
+            Definition.Tabs.Add(tab);
+            Definition.ActiveTabId = tab.Id;
+            BuildTabs();
+            ReloadItems();
+            Changed?.Invoke(this);
+        };
+        TabsPanel.Children.Add(add);
+    }
+
+    public void ReloadItems()
+    {
+        _items.Clear();
+        var tab = Definition.GetActiveTab();
+        if (tab is null) return;
+
+        IEnumerable<DesktopItemViewModel> source;
+        if (!string.IsNullOrWhiteSpace(Definition.PortalPath) && Directory.Exists(Definition.PortalPath))
+        {
+            var filter = tab.FilterPatterns.Count > 0 ? string.Join(';', tab.FilterPatterns) : null;
+            source = DesktopFolderService.ListFolder(Definition.PortalPath, filter)
+                .Select(i => DesktopItemViewModel.FromDesktopItem(i, Definition.IconSize));
+        }
+        else
+        {
+            source = tab.ItemPaths
+                .Where(p => File.Exists(p) || Directory.Exists(p))
+                .Select(p => DesktopItemViewModel.FromPath(p, Definition.IconSize));
+        }
+
+        foreach (var item in source)
+        {
+            _items.Add(item);
+        }
+    }
+
+    private void SetupWatcher()
+    {
+        DisposeWatcher();
+        if (string.IsNullOrWhiteSpace(Definition.PortalPath) || !Directory.Exists(Definition.PortalPath))
+        {
+            return;
+        }
+
+        _watcher = new FileSystemWatcher(Definition.PortalPath)
+        {
+            IncludeSubdirectories = false,
+            NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite
+        };
+        _watcher.Created += (_, _) => QueueReload();
+        _watcher.Deleted += (_, _) => QueueReload();
+        _watcher.Renamed += (_, _) => QueueReload();
+        _watcher.Changed += (_, _) => QueueReload();
+        _watcher.EnableRaisingEvents = true;
+    }
+
+    private void QueueReload() => Dispatcher.InvokeAsync(() =>
+    {
+        _reloadTimer.Stop();
+        _reloadTimer.Start();
+    });
+
+    private void DisposeWatcher()
+    {
+        if (_watcher is null) return;
+        _watcher.EnableRaisingEvents = false;
+        _watcher.Dispose();
+        _watcher = null;
+    }
+
+    private void PersistGeometry()
+    {
+        if (!IsLoaded || Definition.IsRolledUp) return;
+        Definition.Bounds.X = Left;
+        Definition.Bounds.Y = Top;
+        Definition.Bounds.Width = Width;
+        Definition.Bounds.Height = Height;
+        Definition.MonitorId = MonitorLayout.FindMonitorId(Left + Width / 2, Top + 20, MonitorService.GetMonitors());
+        Changed?.Invoke(this);
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (Definition.IsLocked) return;
+        if (e.ClickCount == 2)
+        {
+            ToggleRollUp();
+            return;
+        }
+
+        _isDraggingWindow = true;
+        DragMove();
+        _isDraggingWindow = false;
+        PersistGeometry();
+    }
+
+    private void TitleBar_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_isDraggingWindow) PersistGeometry();
+    }
+
+    private void RollButton_Click(object sender, RoutedEventArgs e) => ToggleRollUp();
+
+    private void ToggleRollUp()
+    {
+        if (!Definition.IsRolledUp)
+        {
+            _rolledHeight = Height;
+            Definition.Bounds.Height = Height;
+            Definition.IsRolledUp = true;
+        }
+        else
+        {
+            Definition.IsRolledUp = false;
+            Definition.Bounds.Height = Math.Max(_rolledHeight, 160);
+        }
+
+        ApplyGeometry();
+        Changed?.Invoke(this);
+    }
+
+    private void MenuButton_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(CreateMenu("Modifier la case…", () => RequestEdit?.Invoke(this)));
+        menu.Items.Add(CreateMenu(Definition.IsLocked ? "Déverrouiller" : "Verrouiller", () =>
+        {
+            Definition.IsLocked = !Definition.IsLocked;
+            ApplyGeometry();
+            Changed?.Invoke(this);
+        }));
+        menu.Items.Add(CreateMenu(Definition.GhostMode ? "Désactiver Ghost" : "Activer Ghost", () =>
+        {
+            Definition.GhostMode = !Definition.GhostMode;
+            ApplyGhostState(force: true);
+            Changed?.Invoke(this);
+        }));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(CreateMenu("Portail : Bureau", () => SetPortal(DesktopFolderService.GetUserDesktopPath())));
+        menu.Items.Add(CreateMenu("Portail : Téléchargements", () => SetPortal(DesktopFolderService.GetDownloadsPath())));
+        menu.Items.Add(CreateMenu("Choisir un dossier portail…", ChoosePortalFolder));
+        menu.Items.Add(CreateMenu("Retirer le portail", () =>
+        {
+            Definition.PortalPath = null;
+            SetupWatcher();
+            ReloadItems();
+            Changed?.Invoke(this);
+        }));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(CreateMenu("Supprimer la case", () => RequestDelete?.Invoke(this)));
+        menu.IsOpen = true;
+    }
+
+    private void SetPortal(string path)
+    {
+        Definition.PortalPath = path;
+        SetupWatcher();
+        ReloadItems();
+        Changed?.Invoke(this);
+    }
+
+    private void ChoosePortalFolder()
+    {
+        var path = FolderPicker.PickFolder("Choisir un dossier à afficher dans la case");
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            SetPortal(path);
+        }
+    }
+
+    private static MenuItem CreateMenu(string header, Action action)
+    {
+        var item = new MenuItem { Header = header };
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    private void ResizeThumb_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (Definition.IsLocked || Definition.IsRolledUp) return;
+        Width = Math.Max(MinWidth, Width + e.HorizontalChange);
+        Height = Math.Max(MinHeight, Height + e.VerticalChange);
+        PersistGeometry();
+    }
+
+    private void Content_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(typeof(DesktopItemViewModel))
+            ? DragDropEffects.Move
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Content_Drop(object sender, DragEventArgs e)
+    {
+        var tab = Definition.GetActiveTab();
+        if (tab is null) return;
+
+        if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files)
+        {
+            foreach (var file in files)
+            {
+                if (!string.IsNullOrWhiteSpace(Definition.PortalPath) && Directory.Exists(Definition.PortalPath))
+                {
+                    try
+                    {
+                        DesktopFolderService.MoveOrCopyInto(file, Definition.PortalPath, copy: Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+                    }
+                    catch { /* ignore */ }
+                }
+                else if (!tab.ItemPaths.Contains(file, StringComparer.OrdinalIgnoreCase))
+                {
+                    tab.ItemPaths.Add(file);
+                }
+            }
+
+            ReloadItems();
+            Changed?.Invoke(this);
+        }
+    }
+
+    private void Item_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: DesktopItemViewModel item })
+        {
+            _dragItem = item;
+            _dragStart = e.GetPosition(this);
+            if (e.ClickCount == 2)
+            {
+                DesktopFolderService.OpenItem(item.Path);
+                _dragItem = null;
+            }
+        }
+    }
+
+    private void Item_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragItem is null || e.LeftButton != MouseButtonState.Pressed) return;
+        var pos = e.GetPosition(this);
+        if (Math.Abs(pos.X - _dragStart.X) < 6 && Math.Abs(pos.Y - _dragStart.Y) < 6) return;
+
+        var data = new DataObject();
+        data.SetData(typeof(DesktopItemViewModel), _dragItem);
+        data.SetData(DataFormats.FileDrop, new[] { _dragItem.Path });
+        DragDrop.DoDragDrop(this, data, DragDropEffects.Move | DragDropEffects.Copy);
+        _dragItem = null;
+    }
+
+    private void Item_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _dragItem = null;
+
+    private void Item_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: DesktopItemViewModel item }) return;
+        var menu = new ContextMenu();
+        menu.Items.Add(CreateMenu("Ouvrir", () => DesktopFolderService.OpenItem(item.Path)));
+        menu.Items.Add(CreateMenu("Renommer", () => RenameItem(item)));
+        menu.Items.Add(CreateMenu("Supprimer", () => DeleteItem(item)));
+        menu.Items.Add(CreateMenu("Retirer de la case", () => RemoveFromFence(item)));
+        menu.IsOpen = true;
+    }
+
+    private void RenameItem(DesktopItemViewModel item)
+    {
+        var name = InputDialog.Prompt("ASTRIX — Renommer", "Nouveau nom :", item.DisplayName);
+        if (string.IsNullOrWhiteSpace(name)) return;
+        if (DesktopFolderService.TryRename(item.Path, name, out var newPath, out _) && newPath is not null)
+        {
+            ReplacePath(item.Path, newPath);
+            ReloadItems();
+            Changed?.Invoke(this);
+        }
+    }
+
+    private void DeleteItem(DesktopItemViewModel item)
+    {
+        if (!DesktopFolderService.TryDeleteToRecycleBin(item.Path, out _)) return;
+        RemoveFromFence(item);
+    }
+
+    private void RemoveFromFence(DesktopItemViewModel item)
+    {
+        foreach (var tab in Definition.Tabs)
+        {
+            tab.ItemPaths.RemoveAll(p => string.Equals(p, item.Path, StringComparison.OrdinalIgnoreCase));
+        }
+
+        ReloadItems();
+        Changed?.Invoke(this);
+    }
+
+    private void ReplacePath(string oldPath, string newPath)
+    {
+        foreach (var tab in Definition.Tabs)
+        {
+            for (var i = 0; i < tab.ItemPaths.Count; i++)
+            {
+                if (string.Equals(tab.ItemPaths[i], oldPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    tab.ItemPaths[i] = newPath;
+                }
+            }
+        }
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F2 && ItemsHost.Items.CurrentItem is DesktopItemViewModel rename)
+        {
+            RenameItem(rename);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Delete && ItemsHost.Items.CurrentItem is DesktopItemViewModel del)
+        {
+            DeleteItem(del);
+            e.Handled = true;
+        }
+    }
+
+    private void Window_MouseEnter(object sender, MouseEventArgs e) => ApplyGhostState(hovered: true);
+
+    private void Window_MouseLeave(object sender, MouseEventArgs e) => ApplyGhostState(hovered: false);
+
+    private void ApplyGhostState(bool hovered = false, bool force = false)
+    {
+        if (!Definition.GhostMode)
+        {
+            Opacity = Definition.Opacity;
+            _ghostDimmed = false;
+            return;
+        }
+
+        var target = hovered ? Definition.Opacity : Math.Max(0.12, Definition.Opacity * 0.18);
+        if (!force && Math.Abs(Opacity - target) < 0.01) return;
+        Opacity = target;
+        _ghostDimmed = !hovered;
+    }
+
+    public void AssignItem(string path)
+    {
+        var tab = Definition.GetActiveTab();
+        if (tab is null) return;
+        if (!tab.ItemPaths.Contains(path, StringComparer.OrdinalIgnoreCase))
+        {
+            tab.ItemPaths.Add(path);
+            ReloadItems();
+            Changed?.Invoke(this);
+        }
+    }
+}
