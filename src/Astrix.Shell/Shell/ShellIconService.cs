@@ -209,15 +209,15 @@ public static class ShellIconService
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            var pen = new Pen(new SolidColorBrush(System.Windows.Media.Color.FromRgb(200, 210, 220)), Math.Max(1.5, size / 24.0));
+            var pen = new System.Windows.Media.Pen(new SolidColorBrush(System.Windows.Media.Color.FromRgb(200, 210, 220)), Math.Max(1.5, size / 24.0));
             var body = new SolidColorBrush(System.Windows.Media.Color.FromRgb(180, 190, 200));
             var lid = new SolidColorBrush(System.Windows.Media.Color.FromRgb(220, 230, 240));
             var margin = size * 0.18;
             dc.DrawRoundedRectangle(body, pen, new Rect(margin, size * 0.32, size - margin * 2, size * 0.52), 3, 3);
             dc.DrawRectangle(lid, pen, new Rect(margin * 0.7, size * 0.22, size - margin * 1.4, size * 0.12));
-            dc.DrawLine(pen, new Point(size * 0.35, size * 0.42), new Point(size * 0.35, size * 0.72));
-            dc.DrawLine(pen, new Point(size * 0.5, size * 0.42), new Point(size * 0.5, size * 0.72));
-            dc.DrawLine(pen, new Point(size * 0.65, size * 0.42), new Point(size * 0.65, size * 0.72));
+            dc.DrawLine(pen, new System.Windows.Point(size * 0.35, size * 0.42), new System.Windows.Point(size * 0.35, size * 0.72));
+            dc.DrawLine(pen, new System.Windows.Point(size * 0.5, size * 0.42), new System.Windows.Point(size * 0.5, size * 0.72));
+            dc.DrawLine(pen, new System.Windows.Point(size * 0.65, size * 0.42), new System.Windows.Point(size * 0.65, size * 0.72));
         }
 
         var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
