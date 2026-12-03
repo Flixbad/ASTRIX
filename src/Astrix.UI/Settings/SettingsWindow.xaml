@@ -56,7 +56,10 @@
                                    Foreground="#8A93A3" Margin="0,6,0,18" />
                         <CheckBox x:Name="StartWithWindowsCheck" Content="Lancer ASTRIX avec Windows" Style="{StaticResource AstrixCheckBoxStyle}" />
                         <CheckBox x:Name="HideDesktopIconsCheck" Content="Masquer les icônes natives du Bureau" Style="{StaticResource AstrixCheckBoxStyle}" />
+                        <CheckBox x:Name="AutoOrganizeLiveCheck" Content="Ranger automatiquement les nouveaux fichiers / dossiers du Bureau" Style="{StaticResource AstrixCheckBoxStyle}" />
                         <CheckBox x:Name="FencesVisibleCheck" Content="Afficher les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
+                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,8,0,0"
+                                   Text="Astuce règles : utilise &lt;folder&gt; pour attraper les vrais dossiers (pas les .zip/.rar)." />
                         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                             <Button Content="Nouvelle case" Style="{StaticResource AstrixButtonStyle}" Margin="0,0,8,0" Click="NewFence_Click" />
                             <Button Content="Auto-organiser le Bureau" Style="{StaticResource AstrixButtonStyle}" Margin="0,0,8,0" Click="AutoOrganize_Click" />

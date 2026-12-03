@@ -34,7 +34,7 @@ public sealed class SettingsStore
         {
             if (!File.Exists(_filePath))
             {
-                var defaults = AppSettings.CreateDefault();
+                var defaults = SettingsMigrator.EnsureLatest(AppSettings.CreateDefault());
                 Save(defaults);
                 return defaults;
             }
@@ -48,13 +48,15 @@ public sealed class SettingsStore
                     fence.EnsureDefaults();
                 }
 
+                SettingsMigrator.EnsureLatest(settings);
+                Save(settings);
                 return settings;
             }
             catch
             {
                 var backup = _filePath + ".corrupt-" + DateTime.Now.ToString("yyyyMMddHHmmss");
                 try { File.Copy(_filePath, backup, overwrite: true); } catch { /* ignore */ }
-                var defaults = AppSettings.CreateDefault();
+                var defaults = SettingsMigrator.EnsureLatest(AppSettings.CreateDefault());
                 Save(defaults);
                 return defaults;
             }

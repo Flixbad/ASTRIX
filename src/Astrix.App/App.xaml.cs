@@ -127,6 +127,7 @@ public partial class App : Application
         }
 
         _manager?.Shutdown();
+        _manager?.Dispose();
         _mutex?.ReleaseMutex();
         _mutex?.Dispose();
         Shutdown();
@@ -142,6 +143,7 @@ public partial class App : Application
         }
 
         _manager?.Shutdown();
+        _manager?.Dispose();
         base.OnExit(e);
     }
 

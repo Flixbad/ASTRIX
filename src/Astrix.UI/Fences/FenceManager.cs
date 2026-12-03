@@ -1,4 +1,6 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using Astrix.Core.Models;
 using Astrix.Core.Services;
 using Astrix.Shell.Desktop;
@@ -6,36 +8,46 @@ using Astrix.Shell.Shell;
 
 namespace Astrix.UI.Fences;
 
-public sealed class FenceManager
+public sealed class FenceManager : IDisposable
 {
     private readonly SettingsStore _store;
     private readonly RuleEngine _ruleEngine = new();
     private readonly List<FenceWindow> _windows = [];
+    private readonly DesktopWatcher _desktopWatcher = new();
+    private readonly Dispatcher _dispatcher;
     private AppSettings _settings;
 
     public FenceManager(SettingsStore store, AppSettings settings)
     {
         _store = store;
         _settings = settings;
+        _dispatcher = Dispatcher.CurrentDispatcher;
+        _desktopWatcher.ItemsChanged += OnDesktopItemsChanged;
     }
 
     public AppSettings Settings => _settings;
 
     public void Start()
     {
+        SettingsMigrator.EnsureLatest(_settings);
         ClampAll();
         RebuildWindows();
         ApplyDesktopIconPolicy();
         SetVisible(_settings.FencesVisible);
+        // First pass: organize whatever is already on the desktop.
+        AutoOrganizeDesktop(silent: true);
+        StartDesktopWatch();
     }
 
     public void ReloadFrom(AppSettings settings)
     {
         _settings = settings;
+        SettingsMigrator.EnsureLatest(_settings);
         ClampAll();
         RebuildWindows();
         ApplyDesktopIconPolicy();
         SetVisible(_settings.FencesVisible);
+        StartDesktopWatch();
     }
 
     public void RebuildWindows()
@@ -76,18 +88,16 @@ public sealed class FenceManager
         return window;
     }
 
-    public void AutoOrganizeDesktop()
+    public void AutoOrganizeDesktop(bool silent = false)
     {
         var paths = DesktopFolderService.ListDesktopPaths();
         var count = _ruleEngine.ApplyRules(_settings, paths);
-        foreach (var window in _windows)
-        {
-            var def = _settings.Fences.First(f => f.Id == window.Definition.Id);
-            window.ApplyDefinition(def, ResolveTheme(def));
-        }
-
+        RefreshFenceContents();
         Save();
-        MessageBox.Show($"{count} élément(s) organisés dans les cases.", "ASTRIX", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (!silent)
+        {
+            MessageBox.Show($"{count} élément(s) organisés dans les cases (fichiers + dossiers).", "ASTRIX", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
     }
 
     public void SetVisible(bool visible)
@@ -105,18 +115,12 @@ public sealed class FenceManager
 
     public void ApplyDesktopIconPolicy()
     {
-        if (_settings.HideDesktopIcons)
-        {
-            DesktopIconService.SetDesktopIconsHidden(true);
-        }
-        else
-        {
-            DesktopIconService.SetDesktopIconsHidden(false);
-        }
+        DesktopIconService.SetDesktopIconsHidden(_settings.HideDesktopIcons);
     }
 
     public void Shutdown()
     {
+        _desktopWatcher.Stop();
         DesktopIconService.RestoreDesktopIcons();
         foreach (var window in _windows.ToList())
         {
@@ -125,6 +129,11 @@ public sealed class FenceManager
 
         _windows.Clear();
         Save();
+    }
+
+    public void Dispose()
+    {
+        _desktopWatcher.Dispose();
     }
 
     public void EditFence(FenceWindow window)
@@ -154,6 +163,99 @@ public sealed class FenceManager
         foreach (var window in _windows)
         {
             DesktopWindowService.RePinToDesktop(window);
+        }
+    }
+
+    private void StartDesktopWatch()
+    {
+        _desktopWatcher.Stop();
+        if (_settings.AutoOrganizeLive)
+        {
+            _desktopWatcher.Start();
+        }
+    }
+
+    private void OnDesktopItemsChanged(IReadOnlyList<string> paths)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            if (!_settings.AutoOrganizeLive) return;
+
+            var changed = false;
+            foreach (var path in paths)
+            {
+                // Deleted / renamed away: drop from fences.
+                if (!File.Exists(path) && !Directory.Exists(path))
+                {
+                    changed |= RemovePathFromFences(path);
+                    continue;
+                }
+
+                // Wait briefly for brand-new folders/files to settle (Explorer rename-on-create).
+                WaitForPathReady(path);
+                if (_ruleEngine.AssignNewItem(_settings, path))
+                {
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                RefreshFenceContents();
+                Save();
+            }
+            else
+            {
+                // Still refresh in case of renames matching existing entries handled elsewhere.
+                RefreshFenceContents();
+            }
+        });
+    }
+
+    private bool RemovePathFromFences(string path)
+    {
+        var removed = false;
+        foreach (var fence in _settings.Fences)
+        {
+            if (!string.IsNullOrWhiteSpace(fence.PortalPath)) continue;
+            foreach (var tab in fence.Tabs)
+            {
+                removed |= tab.ItemPaths.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)) > 0;
+            }
+        }
+
+        return removed;
+    }
+
+    private static void WaitForPathReady(string path)
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            try
+            {
+                if (Directory.Exists(path)) return;
+                if (File.Exists(path))
+                {
+                    using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    return;
+                }
+            }
+            catch
+            {
+                // still locked / being created
+            }
+
+            Thread.Sleep(80);
+        }
+    }
+
+    private void RefreshFenceContents()
+    {
+        foreach (var window in _windows)
+        {
+            var def = _settings.Fences.FirstOrDefault(f => f.Id == window.Definition.Id);
+            if (def is null) continue;
+            window.ApplyDefinition(def, ResolveTheme(def));
         }
     }
 

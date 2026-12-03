@@ -35,6 +35,7 @@ public partial class SettingsWindow : Window
 
         StartWithWindowsCheck.IsChecked = settings.StartWithWindows;
         HideDesktopIconsCheck.IsChecked = settings.HideDesktopIcons;
+        AutoOrganizeLiveCheck.IsChecked = settings.AutoOrganizeLive;
         FencesVisibleCheck.IsChecked = settings.FencesVisible;
         RulesGrid.ItemsSource = _rules;
 
@@ -129,6 +130,7 @@ public partial class SettingsWindow : Window
     {
         _settings.StartWithWindows = StartWithWindowsCheck.IsChecked == true;
         _settings.HideDesktopIcons = HideDesktopIconsCheck.IsChecked == true;
+        _settings.AutoOrganizeLive = AutoOrganizeLiveCheck.IsChecked == true;
         _settings.FencesVisible = FencesVisibleCheck.IsChecked == true;
         _settings.Rules = _rules.Select(r => r.Clone()).ToList();
         _settings.Hotkeys.NewFence = HotkeyNew.Text.Trim();

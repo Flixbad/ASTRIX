@@ -5,6 +5,7 @@ public sealed class AppSettings
     public int Version { get; set; } = 1;
     public bool StartWithWindows { get; set; } = true;
     public bool HideDesktopIcons { get; set; } = true;
+    public bool AutoOrganizeLive { get; set; } = true;
     public bool FencesVisible { get; set; } = true;
     public string ActiveThemeId { get; set; } = ThemeDefinition.NeonBlueId;
     public HotkeySettings Hotkeys { get; set; } = new();
@@ -35,11 +36,27 @@ public sealed class AppSettings
             ThemeId = ThemeDefinition.NeonBlueId
         }.EnsureDefaults();
 
+        var folders = new FenceDefinition
+        {
+            Title = "Dossiers",
+            Bounds = new RectD { X = 40, Y = 400, Width = 360, Height = 280 },
+            ThemeId = ThemeDefinition.NeonBlueId
+        }.EnsureDefaults();
+
         return new AppSettings
         {
-            Fences = [apps, docs, media],
+            AutoOrganizeLive = true,
+            Fences = [apps, docs, media, folders],
             Rules =
             [
+                new OrganizeRule
+                {
+                    Name = "Dossiers",
+                    Pattern = "<folder>",
+                    TargetFenceId = folders.Id,
+                    TargetTabId = folders.ActiveTabId,
+                    Priority = 5
+                },
                 new OrganizeRule
                 {
                     Name = "Applications",
@@ -71,6 +88,14 @@ public sealed class AppSettings
                     TargetFenceId = docs.Id,
                     TargetTabId = docs.ActiveTabId,
                     Priority = 40
+                },
+                new OrganizeRule
+                {
+                    Name = "Catch-all",
+                    Pattern = "*.*",
+                    TargetFenceId = docs.Id,
+                    TargetTabId = docs.ActiveTabId,
+                    Priority = 900
                 }
             ]
         };
