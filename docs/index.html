@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="ASTRIX — organisateur de bureau Windows. Range applications, dossiers et fichiers dans des cases élégantes. Gratuit, mise à jour automatique." />
+  <meta name="theme-color" content="#05070B" />
+  <meta property="og:title" content="ASTRIX — Desktop Organizer" />
+  <meta property="og:description" content="Organisez votre bureau Windows avec des cases premium. Gratuit." />
+  <meta property="og:image" content="assets/astrix-hero.jpg" />
+  <title>ASTRIX — Organisez votre bureau</title>
+  <link rel="icon" href="assets/astrix-logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="ASTRIX — accueil">
+      <img src="assets/astrix-logo.png" alt="" width="36" height="36" />
+      <span>ASTRIX</span>
+    </a>
+    <nav class="nav">
+      <a href="#features">Fonctions</a>
+      <a href="#flow">Utilisation</a>
+      <a href="#download" class="nav-cta">Télécharger</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-mark reveal">
+        <img src="assets/astrix-logo.png" alt="Logo ASTRIX" class="hero-logo" />
+      </div>
+      <p class="eyebrow reveal">Desktop Organizer · Windows 10 / 11</p>
+      <h1 class="hero-title reveal">
+        <span class="word">ASTRIX</span>
+      </h1>
+      <p class="hero-lead reveal">
+        Ton bureau, enfin rangé. Des cases premium pour apps, dossiers, images et jeux —
+        auto-organisation, thèmes et mises à jour inclus.
+      </p>
+      <div class="hero-actions reveal">
+        <a id="download-btn" class="btn btn-primary" href="https://github.com/Flixbad/ASTRIX/releases/latest" rel="noopener">
+          <span class="btn-label">Télécharger gratuitement</span>
+          <span class="btn-meta" id="download-meta">Setup Windows · .exe</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Flixbad/ASTRIX" target="_blank" rel="noopener">Voir le projet</a>
+      </div>
+      <p class="hero-note reveal" id="download-status">Lien direct vers le dernier installateur.</p>
+    </section>
+
+    <section class="stage reveal-section" aria-label="Aperçu ASTRIX">
+      <div class="stage-frame">
+        <img src="assets/astrix-cases.jpg" alt="Aperçu des cases ASTRIX sur un bureau sombre" loading="lazy" />
+        <div class="stage-shine" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="features" class="section features">
+      <div class="section-head reveal">
+        <p class="eyebrow">Puissance discrète</p>
+        <h2>Tout ce qu’il faut.<br /><span class="accent">Rien de superflu.</span></h2>
+      </div>
+      <div class="feature-rail">
+        <article class="feature reveal">
+          <span class="feature-index">01</span>
+          <h3>Cases vivantes</h3>
+          <p>Déplace, redimensionne, roll-up, Ghost, flou Acrylic — tes groupes collés au bureau.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="feature-index">02</span>
+          <h3>Auto-organisation</h3>
+          <p>Règles intelligentes : exes, dossiers, images, archives. Le chaos du Bureau disparaît.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="feature-index">03</span>
+          <h3>Toujours à jour</h3>
+          <p>ASTRIX vérifie les nouvelles versions et propose l’installateur en un clic.</p>
+        </article>
+        <article class="feature reveal">
+          <span class="feature-index">04</span>
+          <h3>Profils &amp; Tidy</h3>
+          <p>Travail, jeux, stream. Tidy avec aperçu et annulation quand tu veux tout nettoyer.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="visual-break reveal-section">
+      <img src="assets/astrix-hero.jpg" alt="Visuel marketing ASTRIX" loading="lazy" />
+      <div class="visual-copy">
+        <p class="eyebrow">Atmosphère</p>
+        <h2>Interface sombre.<br />Accent électrique.</h2>
+      </div>
+    </section>
+
+    <section id="flow" class="section flow">
+      <div class="section-head reveal">
+        <p class="eyebrow">En 3 gestes</p>
+        <h2>Installé. Lancé. Rangé.</h2>
+      </div>
+      <ol class="steps">
+        <li class="reveal">
+          <strong>Télécharge</strong>
+          <span>Installe le setup Windows self-contained. Aucun runtime à chercher.</span>
+        </li>
+        <li class="reveal">
+          <strong>Lance</strong>
+          <span>L’icône tray apparaît. Crée des cases ou lance l’auto-organisation.</span>
+        </li>
+        <li class="reveal">
+          <strong>Respire</strong>
+          <span>Ton Bureau reste clair. La Corbeille reste. Tout le reste est classé.</span>
+        </li>
+      </ol>
+    </section>
+
+    <section id="download" class="cta-band">
+      <div class="cta-inner reveal">
+        <p class="eyebrow">Prêt</p>
+        <h2>Passe en mode ASTRIX.</h2>
+        <p class="cta-lead">Gratuit. Windows 10 &amp; 11. Un seul fichier d’installation.</p>
+        <a id="download-btn-secondary" class="btn btn-primary btn-large" href="https://github.com/Flixbad/ASTRIX/releases/latest" rel="noopener">
+          <span class="btn-label">Télécharger le setup</span>
+          <span class="btn-meta" id="download-meta-secondary">Dernière version</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <img src="assets/astrix-logo.png" alt="" width="48" height="48" />
+      <div>
+        <strong>ASTRIX</strong>
+        <p>Desktop Organizer</p>
+      </div>
+    </div>
+
+    <div class="donate">
+      <p>
+        L’application est <strong>gratuite</strong>. Si vous souhaitez participer et contribuer
+        à l’avancée d’ASTRIX, vous pouvez faire un don :
+      </p>
+      <a class="btn btn-donate" href="https://paypal.me/EvanBuland" target="_blank" rel="noopener">
+        Faire un don via PayPal
+      </a>
+      <p class="donate-handle">paypal.me/EvanBuland</p>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <span id="year"></span> ASTRIX · Licence MIT</p>
+      <a href="https://github.com/Flixbad/ASTRIX" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>

@@ -3,6 +3,8 @@
 Organisateur de bureau pour **Windows 10 / 11**.  
 Range applications, dossiers, images et jeux dans des **cases** épinglées au bureau — interface sombre blanc / bleu.
 
+**Site :** [flixbad.github.io/ASTRIX](https://flixbad.github.io/ASTRIX/)
+
 ![ASTRIX — organisez votre bureau](assets/marketing/astrix-hero.jpg)
 
 ![ASTRIX — cases sur le bureau](assets/marketing/astrix-cases.jpg)
