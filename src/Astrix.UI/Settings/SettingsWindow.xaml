@@ -2,11 +2,12 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ASTRIX — Paramètres"
-        Width="920" Height="640"
-        MinWidth="760" MinHeight="520"
+        Width="960" Height="680"
+        MinWidth="800" MinHeight="560"
         WindowStartupLocation="CenterScreen"
-        Background="#0A0A0C"
-        Foreground="#F5F7FA">
+        Background="#05070B"
+        Foreground="#F4F7FB"
+        FontFamily="pack://application:,,,/Astrix.UI;component/Fonts/#Manrope">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -17,22 +18,25 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="240" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="#0E1116" BorderBrush="#1B2733" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="#070A10" BorderBrush="#2800AEEF" BorderThickness="0,0,1,0">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="18,22,18,12">
+                <StackPanel DockPanel.Dock="Top" Margin="20,26,20,16">
                     <Image Source="pack://application:,,,/Astrix.UI;component/Assets/astrix-logo.png"
-                           Height="72" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Text="ASTRIX" FontSize="22" FontWeight="Bold" Foreground="#F5F7FA"
-                               HorizontalAlignment="Center" Margin="0,10,0,2" />
+                           Height="78" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="ASTRIX" FontFamily="{StaticResource AstrixDisplayFont}"
+                               FontSize="20" FontWeight="Bold" Foreground="#F4F7FB"
+                               HorizontalAlignment="Center" Margin="0,12,0,2" />
                     <TextBlock Text="DESKTOP ORGANIZER" FontSize="10" Foreground="#00AEEF"
-                               HorizontalAlignment="Center" />
+                               FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="SidebarVersion" Text="v1.2.0" Foreground="#667084"
+                               FontSize="11" HorizontalAlignment="Center" Margin="0,10,0,0" />
                 </StackPanel>
 
-                <StackPanel Margin="10,8">
+                <StackPanel Margin="12,8">
                     <Button x:Name="NavGeneral" Content="Général" Style="{StaticResource AstrixNavButtonStyle}" Click="Nav_Click" Tag="general" />
                     <Button x:Name="NavAppearance" Content="Apparence" Style="{StaticResource AstrixNavButtonStyle}" Click="Nav_Click" Tag="appearance" />
                     <Button x:Name="NavRules" Content="Règles" Style="{StaticResource AstrixNavButtonStyle}" Click="Nav_Click" Tag="rules" />
@@ -42,7 +46,7 @@
             </DockPanel>
         </Border>
 
-        <Grid Grid.Column="1" Margin="28">
+        <Grid Grid.Column="1" Margin="28,24,28,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
@@ -51,173 +55,279 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <Grid>
                     <StackPanel x:Name="PanelGeneral">
-                        <TextBlock Text="Général" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock Text="Contrôle le comportement global d’ASTRIX sur ton bureau."
-                                   Foreground="#8A93A3" Margin="0,6,0,18" />
-                        <CheckBox x:Name="StartWithWindowsCheck" Content="Lancer ASTRIX avec Windows" Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <CheckBox x:Name="HideDesktopIconsCheck" Content="Masquer les icônes du Bureau après rangement (recommandé — la Corbeille reste)" Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <CheckBox x:Name="AutoOrganizeLiveCheck" Content="Ranger automatiquement les nouveaux fichiers / dossiers du Bureau" Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <CheckBox x:Name="FencesVisibleCheck" Content="Afficher les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,8,0,0"
-                                   Text="Astuce règles : utilise &lt;folder&gt; pour attraper les vrais dossiers (pas les .zip/.rar)." />
-                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <TextBlock Text="GÉNÉRAL" Style="{StaticResource AstrixSectionTitleStyle}" />
+                        <TextBlock Text="Comportement global d’ASTRIX sur ton bureau."
+                                   Style="{StaticResource AstrixMutedTextStyle}" Margin="0,8,0,18" />
+
+                        <Border Style="{StaticResource AstrixGroupStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Démarrage &amp; bureau" FontWeight="SemiBold" Foreground="#4DD2FF" Margin="0,0,0,8" />
+                                <CheckBox x:Name="StartWithWindowsCheck" Content="Lancer ASTRIX avec Windows" Style="{StaticResource AstrixCheckBoxStyle}" />
+                                <CheckBox x:Name="HideDesktopIconsCheck" Content="Masquer les icônes du Bureau après rangement (Corbeille conservée)" Style="{StaticResource AstrixCheckBoxStyle}" />
+                                <CheckBox x:Name="AutoOrganizeLiveCheck" Content="Ranger automatiquement les nouveaux fichiers / dossiers" Style="{StaticResource AstrixCheckBoxStyle}" />
+                                <CheckBox x:Name="FencesVisibleCheck" Content="Afficher les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource AstrixMutedTextStyle}" Margin="0,0,0,14"
+                                   Text="Astuce règles : utilise &lt;folder&gt; pour attraper les vrais dossiers." />
+
+                        <StackPanel Orientation="Horizontal">
                             <Button Content="Nouvelle case" Style="{StaticResource AstrixButtonStyle}" Margin="0,0,8,0" Click="NewFence_Click" />
-                            <Button Content="Auto-organiser le Bureau" Style="{StaticResource AstrixButtonStyle}" Margin="0,0,8,0" Click="AutoOrganize_Click" />
-                            <Button Content="Exporter config" Style="{StaticResource AstrixButtonStyle}" Margin="0,0,8,0" Click="Export_Click" />
-                            <Button Content="Importer config" Style="{StaticResource AstrixButtonStyle}" Click="Import_Click" />
+                            <Button Content="Auto-organiser" Style="{StaticResource AstrixPrimaryButtonStyle}" Margin="0,0,8,0" Click="AutoOrganize_Click" />
+                            <Button Content="Exporter" Style="{StaticResource AstrixGhostButtonStyle}" Margin="0,0,8,0" Click="Export_Click" />
+                            <Button Content="Importer" Style="{StaticResource AstrixGhostButtonStyle}" Click="Import_Click" />
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel x:Name="PanelAppearance" Visibility="Collapsed">
-                        <TextBlock Text="Apparence" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock Text="Thèmes et réglages appliqués à toutes les cases."
-                                   Foreground="#8A93A3" Margin="0,6,0,18" />
-                        <TextBlock Text="Thème global" Margin="0,0,0,8" />
-                        <ComboBox x:Name="ThemeCombo" Style="{StaticResource AstrixComboBoxStyle}" />
+                        <TextBlock Text="APPARENCE" Style="{StaticResource AstrixSectionTitleStyle}" />
+                        <TextBlock Text="Thèmes et réglages studio pour toutes les cases."
+                                   Style="{StaticResource AstrixMutedTextStyle}" Margin="0,8,0,18" />
 
-                        <CheckBox x:Name="SnapCheck" Content="Aligner les cases sur une grille (snap)" Style="{StaticResource AstrixCheckBoxStyle}" Margin="0,16,0,0" />
-                        <CheckBox x:Name="AnimationsCheck" Content="Animations (ouverture / roll-up)" Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <DockPanel Margin="0,8,0,6">
-                            <TextBlock Text="Taille de grille" VerticalAlignment="Center" />
-                            <TextBlock x:Name="GridSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
-                        </DockPanel>
-                        <Slider x:Name="GridSizeSlider" Minimum="8" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True"
-                                ValueChanged="GridSizeSlider_ValueChanged" />
-
-                        <TextBlock Text="Réglages pour toutes les cases" Margin="0,22,0,8" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <DockPanel Margin="0,0,0,6">
-                            <TextBlock Text="Taille des icônes" VerticalAlignment="Center" />
-                            <TextBlock x:Name="GlobalIconSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
-                        </DockPanel>
-                        <Slider x:Name="GlobalIconSlider" Minimum="32" Maximum="96" TickFrequency="8" IsSnapToTickEnabled="True"
-                                ValueChanged="GlobalIconSlider_ValueChanged" />
-
-                        <DockPanel Margin="0,14,0,6">
-                            <TextBlock Text="Opacité des cases" VerticalAlignment="Center" />
-                            <TextBlock x:Name="GlobalOpacityLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
-                        </DockPanel>
-                        <Slider x:Name="GlobalOpacitySlider" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                                ValueChanged="GlobalOpacitySlider_ValueChanged" />
-
-                        <DockPanel Margin="0,14,0,6">
-                            <TextBlock Text="Intensité du glow" VerticalAlignment="Center" />
-                            <TextBlock x:Name="GlobalGlowLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
-                        </DockPanel>
-                        <Slider x:Name="GlobalGlowSlider" Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                                ValueChanged="GlobalGlowSlider_ValueChanged" />
-
-                        <CheckBox x:Name="GlobalGhostCheck" Content="Mode Ghost sur toutes les cases" Style="{StaticResource AstrixCheckBoxStyle}" Margin="0,12,0,0" />
-                        <CheckBox x:Name="GlobalBlurCheck" Content="Flou / frost sur toutes les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
-
-                        <Button Content="Appliquer ces réglages à toutes les cases"
-                                Style="{StaticResource AstrixButtonStyle}"
-                                Margin="0,16,0,0"
-                                HorizontalAlignment="Left"
-                                Click="ApplyGlobals_Click" />
-
-                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,12,0,0"
-                                   Text="Astuce : sur une case, tire les bords ou les coins bleus pour changer largeur et hauteur (comme un rognage)." />
-
-                        <Border Margin="0,18,0,0" Padding="16" Background="#12151A" BorderBrush="#3300AEEF" BorderThickness="1">
+                        <Border Style="{StaticResource AstrixGroupStyle}">
                             <StackPanel>
-                                <TextBlock Text="Aperçu thème" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                <Border x:Name="ThemePreview" Height="90" CornerRadius="4" BorderThickness="1.5" Padding="12">
-                                    <TextBlock x:Name="ThemePreviewText" Text="ASTRIX" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Text="Thème global" FontWeight="SemiBold" Foreground="#4DD2FF" Margin="0,0,0,8" />
+                                <ComboBox x:Name="ThemeCombo" Style="{StaticResource AstrixComboBoxStyle}" />
+                                <CheckBox x:Name="SnapCheck" Content="Aligner les cases sur une grille (snap)" Style="{StaticResource AstrixCheckBoxStyle}" Margin="0,14,0,0" />
+                                <CheckBox x:Name="AnimationsCheck" Content="Animations (ouverture / roll-up)" Style="{StaticResource AstrixCheckBoxStyle}" />
+                                <DockPanel Margin="0,10,0,4">
+                                    <TextBlock Text="Taille de grille" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="GridSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Slider x:Name="GridSizeSlider" Minimum="8" Maximum="40" TickFrequency="2" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource AstrixSliderStyle}" ValueChanged="GridSizeSlider_ValueChanged" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AstrixGroupStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Réglages pour toutes les cases" FontWeight="SemiBold" Foreground="#4DD2FF" Margin="0,0,0,10" />
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="Taille des icônes" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="GlobalIconSizeLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Slider x:Name="GlobalIconSlider" Minimum="32" Maximum="96" TickFrequency="8" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource AstrixSliderStyle}" ValueChanged="GlobalIconSlider_ValueChanged" />
+
+                                <DockPanel Margin="0,12,0,4">
+                                    <TextBlock Text="Opacité des cases" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="GlobalOpacityLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Slider x:Name="GlobalOpacitySlider" Minimum="0.2" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource AstrixSliderStyle}" ValueChanged="GlobalOpacitySlider_ValueChanged" />
+
+                                <DockPanel Margin="0,12,0,4">
+                                    <TextBlock Text="Intensité du glow" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="GlobalGlowLabel" DockPanel.Dock="Right" Foreground="#00AEEF" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Slider x:Name="GlobalGlowSlider" Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        Style="{StaticResource AstrixSliderStyle}" ValueChanged="GlobalGlowSlider_ValueChanged" />
+
+                                <CheckBox x:Name="GlobalGhostCheck" Content="Mode Ghost sur toutes les cases" Style="{StaticResource AstrixCheckBoxStyle}" Margin="0,10,0,0" />
+                                <CheckBox x:Name="GlobalBlurCheck" Content="Flou / frost sur toutes les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
+
+                                <Button Content="Appliquer à toutes les cases"
+                                        Style="{StaticResource AstrixPrimaryButtonStyle}"
+                                        Margin="0,14,0,0"
+                                        HorizontalAlignment="Left"
+                                        Click="ApplyGlobals_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,4,0,0" Padding="16" Background="#080C12" BorderBrush="#3300AEEF" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="Aperçu thème" FontWeight="SemiBold" Foreground="#4DD2FF" Margin="0,0,0,10" />
+                                <Border x:Name="ThemePreview" Height="96" CornerRadius="2" BorderThickness="1.5" Padding="14">
+                                    <TextBlock x:Name="ThemePreviewText" Text="ASTRIX"
+                                               FontFamily="{StaticResource AstrixDisplayFont}"
+                                               VerticalAlignment="Center" FontSize="22" FontWeight="Bold" />
                                 </Border>
                             </StackPanel>
                         </Border>
                     </StackPanel>
 
                     <StackPanel x:Name="PanelRules" Visibility="Collapsed">
-                        <TextBlock Text="Règles" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,6,0,18"
-                                   Text="Modes : Pattern, NameContains, NewerThanDays, OlderThanDays, LargerThanMb, SmallerThanMb, Recent. Valeur = jours ou Mo." />
-                        <DataGrid x:Name="RulesGrid"
-                                  AutoGenerateColumns="False"
-                                  CanUserAddRows="True"
-                                  CanUserDeleteRows="True"
-                                  HeadersVisibility="Column"
-                                  Background="#10141A"
-                                  Foreground="#F5F7FA"
-                                  BorderBrush="#3300AEEF"
-                                  RowBackground="#12151A"
-                                  AlternatingRowBackground="#0E1218"
-                                  Height="360">
-                            <DataGrid.Columns>
-                                <DataGridCheckBoxColumn Header="On" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="40" />
-                                <DataGridTextColumn Header="Nom" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="120" />
-                                <DataGridTextColumn Header="Mode" Binding="{Binding MatchMode, UpdateSourceTrigger=PropertyChanged}" Width="110" />
-                                <DataGridTextColumn Header="Motif / texte" Binding="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" Width="*" />
-                                <DataGridTextColumn Header="Valeur" Binding="{Binding MatchValue, UpdateSourceTrigger=PropertyChanged}" Width="70" />
-                                <DataGridTextColumn Header="Priorité" Binding="{Binding Priority, UpdateSourceTrigger=PropertyChanged}" Width="70" />
-                                <DataGridTextColumn Header="Case Id" Binding="{Binding TargetFenceId, UpdateSourceTrigger=PropertyChanged}" Width="140" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <TextBlock Text="RÈGLES" Style="{StaticResource AstrixSectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource AstrixMutedTextStyle}" Margin="0,8,0,16"
+                                   Text="Modes : Pattern, NameContains, NewerThanDays, OlderThanDays, LargerThanMb, SmallerThanMb, Recent." />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Button Content="Ajouter une règle" Style="{StaticResource AstrixPrimaryButtonStyle}" Click="AddRule_Click" />
+                        </StackPanel>
+
+                        <ItemsControl x:Name="RulesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,10" Padding="14" Background="#080C12"
+                                            BorderBrush="#2800AEEF" BorderThickness="1" CornerRadius="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Style="{StaticResource AstrixCheckBoxStyle}"
+                                                      VerticalAlignment="Top" Margin="0,4,12,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <DockPanel>
+                                                    <Border Style="{StaticResource AstrixBadgeStyle}" DockPanel.Dock="Right" Margin="8,0,0,0">
+                                                        <TextBlock Text="{Binding MatchMode}" Foreground="#4DD2FF" FontSize="11" FontWeight="SemiBold" />
+                                                    </Border>
+                                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                             Style="{StaticResource AstrixTextBoxStyle}" FontWeight="SemiBold" />
+                                                </DockPanel>
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="2*" />
+                                                        <ColumnDefinition Width="8" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="8" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}"
+                                                             Style="{StaticResource AstrixTextBoxStyle}" ToolTip="Motif / texte" />
+                                                    <TextBox Grid.Column="2" Text="{Binding MatchValue, UpdateSourceTrigger=PropertyChanged}"
+                                                             Style="{StaticResource AstrixTextBoxStyle}" ToolTip="Valeur (jours / Mo)" />
+                                                    <TextBox Grid.Column="4" Text="{Binding Priority, UpdateSourceTrigger=PropertyChanged}"
+                                                             Style="{StaticResource AstrixTextBoxStyle}" ToolTip="Priorité" />
+                                                </Grid>
+                                                <TextBox Margin="0,8,0,0"
+                                                         Text="{Binding TargetFenceId, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource AstrixTextBoxStyle}"
+                                                         ToolTip="Case Id cible" />
+                                                <TextBox Margin="0,8,0,0"
+                                                         Text="{Binding MatchMode, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource AstrixTextBoxStyle}"
+                                                         ToolTip="Mode (Pattern, Recent, …)" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Content="✕" Width="32" Height="32"
+                                                    Style="{StaticResource AstrixIconButtonStyle}"
+                                                    VerticalAlignment="Top"
+                                                    Tag="{Binding}"
+                                                    Click="RemoveRule_Click"
+                                                    ToolTip="Supprimer" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
 
                     <StackPanel x:Name="PanelHotkeys" Visibility="Collapsed">
-                        <TextBlock Text="Raccourcis" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock Text="Gestures globaux (ex: Ctrl+Alt+N)."
-                                   Foreground="#8A93A3" Margin="0,6,0,18" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Nouvelle case" VerticalAlignment="Center" Margin="0,0,0,10" />
-                            <TextBox x:Name="HotkeyNew" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
-                            <TextBlock Grid.Row="1" Text="Afficher / masquer" VerticalAlignment="Center" Margin="0,0,0,10" />
-                            <TextBox x:Name="HotkeyToggle" Grid.Row="1" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
-                            <TextBlock Grid.Row="2" Text="Auto-organiser" VerticalAlignment="Center" Margin="0,0,0,10" />
-                            <TextBox x:Name="HotkeyOrganize" Grid.Row="2" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
-                            <TextBlock Grid.Row="3" Text="Paramètres" VerticalAlignment="Center" Margin="0,0,0,10" />
-                            <TextBox x:Name="HotkeySettings" Grid.Row="3" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
-                            <TextBlock Grid.Row="4" Text="Recherche" VerticalAlignment="Center" Margin="0,0,0,10" />
-                            <TextBox x:Name="HotkeySearch" Grid.Row="4" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,0,10" />
-                            <TextBlock Grid.Row="5" Text="Tidy" VerticalAlignment="Center" />
-                            <TextBox x:Name="HotkeyTidy" Grid.Row="5" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" />
-                        </Grid>
+                        <TextBlock Text="RACCOURCIS" Style="{StaticResource AstrixSectionTitleStyle}" />
+                        <TextBlock Text="Gestures globaux. Exemple : Ctrl+Alt+N."
+                                   Style="{StaticResource AstrixMutedTextStyle}" Margin="0,8,0,18" />
+
+                        <Border Style="{StaticResource AstrixGroupStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Nouvelle case" VerticalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBox x:Name="HotkeyNew" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,12,12"
+                                         TextChanged="Hotkey_TextChanged" Tag="HotkeyNewChips" />
+                                <StackPanel x:Name="HotkeyNewChips" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                                <TextBlock Grid.Row="1" Text="Afficher / masquer" VerticalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBox x:Name="HotkeyToggle" Grid.Row="1" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,12,12"
+                                         TextChanged="Hotkey_TextChanged" Tag="HotkeyToggleChips" />
+                                <StackPanel x:Name="HotkeyToggleChips" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                                <TextBlock Grid.Row="2" Text="Auto-organiser" VerticalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBox x:Name="HotkeyOrganize" Grid.Row="2" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,12,12"
+                                         TextChanged="Hotkey_TextChanged" Tag="HotkeyOrganizeChips" />
+                                <StackPanel x:Name="HotkeyOrganizeChips" Grid.Row="2" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                                <TextBlock Grid.Row="3" Text="Paramètres" VerticalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBox x:Name="HotkeySettings" Grid.Row="3" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,12,12"
+                                         TextChanged="Hotkey_TextChanged" Tag="HotkeySettingsChips" />
+                                <StackPanel x:Name="HotkeySettingsChips" Grid.Row="3" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                                <TextBlock Grid.Row="4" Text="Recherche" VerticalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBox x:Name="HotkeySearch" Grid.Row="4" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,12,12"
+                                         TextChanged="Hotkey_TextChanged" Tag="HotkeySearchChips" />
+                                <StackPanel x:Name="HotkeySearchChips" Grid.Row="4" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                                <TextBlock Grid.Row="5" Text="Tidy" VerticalAlignment="Center" />
+                                <TextBox x:Name="HotkeyTidy" Grid.Row="5" Grid.Column="1" Style="{StaticResource AstrixTextBoxStyle}" Margin="0,0,12,0"
+                                         TextChanged="Hotkey_TextChanged" Tag="HotkeyTidyChips" />
+                                <StackPanel x:Name="HotkeyTidyChips" Grid.Row="5" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
                     </StackPanel>
 
                     <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
-                        <TextBlock Text="À propos" FontSize="24" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="22"
-                                   Text="ASTRIX V1 est un organisateur de bureau Windows : des cases pour ranger applications, dossiers, images et jeux, avec une interface sombre blanc/bleu." />
-                        <TextBlock x:Name="VersionLabel" Margin="0,18,0,0" Foreground="#8A93A3"
-                                   Text="Version · Windows 10 / 11 · .NET 8" />
+                        <TextBlock Text="À PROPOS" Style="{StaticResource AstrixSectionTitleStyle}" />
 
-                        <TextBlock Text="Mises à jour" Margin="0,28,0,8" FontWeight="SemiBold" Foreground="#00AEEF" />
-                        <CheckBox x:Name="CheckUpdatesStartupCheck"
-                                  Content="Vérifier les mises à jour au démarrage"
-                                  Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,4,0,10"
-                                   Text="Dépôt privé : colle un Personal Access Token GitHub (scope repo) pour lire les Releases. Le token n’est jamais exporté." />
-                        <TextBlock Text="Token GitHub (optionnel)" Margin="0,0,0,6" />
-                        <PasswordBox x:Name="GitHubTokenBox" Height="34" Padding="10,6"
-                                     Background="#12151A" Foreground="#F5F7FA" BorderBrush="#3300AEEF" />
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                            <Button Content="Vérifier maintenant"
-                                    Style="{StaticResource AstrixButtonStyle}"
-                                    Click="CheckUpdates_Click" />
-                        </StackPanel>
-                        <TextBlock x:Name="UpdateStatusLabel" TextWrapping="Wrap"
-                                   Foreground="#8A93A3" Margin="0,12,0,0" />
+                        <Border Style="{StaticResource AstrixGroupStyle}" Margin="0,16,0,14">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="pack://application:,,,/Astrix.UI;component/Assets/astrix-logo.png"
+                                       Width="72" Height="72" Stretch="Uniform" Margin="0,0,18,0"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="ASTRIX" FontFamily="{StaticResource AstrixDisplayFont}"
+                                               FontSize="26" FontWeight="Bold" />
+                                    <TextBlock x:Name="VersionLabel" Foreground="#8B95A7" Margin="0,6,0,0" />
+                                    <TextBlock Text="Organisateur de bureau Windows — cases premium blanc / bleu."
+                                               Style="{StaticResource AstrixMutedTextStyle}" Margin="0,8,0,0" MaxWidth="420" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AstrixGroupStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Mises à jour" FontWeight="SemiBold" Foreground="#4DD2FF" Margin="0,0,0,8" />
+                                <CheckBox x:Name="CheckUpdatesStartupCheck"
+                                          Content="Vérifier les mises à jour au démarrage"
+                                          Style="{StaticResource AstrixCheckBoxStyle}" />
+                                <TextBlock Style="{StaticResource AstrixMutedTextStyle}" Margin="0,4,0,10"
+                                           Text="Dépôt public : aucun token requis. Token optionnel pour usage avancé." />
+                                <TextBlock Text="Token GitHub (optionnel)" Margin="0,0,0,6" />
+                                <PasswordBox x:Name="GitHubTokenBox" Style="{StaticResource AstrixPasswordBoxStyle}" />
+                                <Button Content="Vérifier maintenant"
+                                        Style="{StaticResource AstrixPrimaryButtonStyle}"
+                                        Margin="0,14,0,0" HorizontalAlignment="Left"
+                                        Click="CheckUpdates_Click" />
+                                <TextBlock x:Name="UpdateStatusLabel" Style="{StaticResource AstrixMutedTextStyle}" Margin="0,12,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource AstrixGroupStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Soutenir ASTRIX" FontWeight="SemiBold" Foreground="#4DD2FF" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource AstrixMutedTextStyle}" Margin="0,0,0,12"
+                                           Text="L’application est gratuite. Si vous souhaitez participer et contribuer à son avancée, vous pouvez faire un don :" />
+                                <Button Content="Faire un don via PayPal"
+                                        Style="{StaticResource AstrixButtonStyle}"
+                                        Background="#FFC43A" Foreground="#1A1200" BorderBrush="#FFD56A"
+                                        HorizontalAlignment="Left"
+                                        Click="Donate_Click" />
+                                <TextBlock Text="paypal.me/EvanBuland" Foreground="#667084" FontSize="12" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Grid>
             </ScrollViewer>
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-                <Button Content="Appliquer" Style="{StaticResource AstrixButtonStyle}" Margin="0,0,8,0" Click="Apply_Click" />
-                <Button Content="Fermer" Style="{StaticResource AstrixButtonStyle}" Click="Close_Click" />
-            </StackPanel>
+            <DockPanel Grid.Row="1" Margin="0,16,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Appliquer" Style="{StaticResource AstrixPrimaryButtonStyle}" Margin="0,0,8,0" Click="Apply_Click" />
+                    <Button Content="Fermer" Style="{StaticResource AstrixGhostButtonStyle}" Click="Close_Click" />
+                </StackPanel>
+            </DockPanel>
         </Grid>
     </Grid>
 </Window>

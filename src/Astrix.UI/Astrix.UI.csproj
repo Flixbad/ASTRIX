@@ -13,5 +13,10 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="..\..\assets\astrix-logo.png" Link="Assets\astrix-logo.png" />
+    <Resource Include="..\..\assets\fonts\Manrope-Regular.ttf" Link="Fonts\Manrope-Regular.ttf" />
+    <Resource Include="..\..\assets\fonts\Manrope-SemiBold.ttf" Link="Fonts\Manrope-SemiBold.ttf" />
+    <Resource Include="..\..\assets\fonts\Manrope-Bold.ttf" Link="Fonts\Manrope-Bold.ttf" />
+    <Resource Include="..\..\assets\fonts\Orbitron-Medium.ttf" Link="Fonts\Orbitron-Medium.ttf" />
+    <Resource Include="..\..\assets\fonts\Orbitron-Bold.ttf" Link="Fonts\Orbitron-Bold.ttf" />
   </ItemGroup>
 </Project>

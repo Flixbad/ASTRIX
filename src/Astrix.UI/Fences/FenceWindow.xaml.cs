@@ -196,14 +196,16 @@ public partial class FenceWindow : Window
             Height = TitleBar.ActualHeight > 0 ? TitleBar.ActualHeight + 8 : 42;
             ContentScroller.Visibility = Visibility.Collapsed;
             TabsScroller.Visibility = Visibility.Collapsed;
-            RollButton.Content = "▸";
+            EmptyState.Visibility = Visibility.Collapsed;
+            SetRollIcon(rolledUp: true);
         }
         else
         {
             Height = Definition.Bounds.Height;
             ContentScroller.Visibility = Visibility.Visible;
             TabsScroller.Visibility = Visibility.Visible;
-            RollButton.Content = "▾";
+            SetRollIcon(rolledUp: false);
+            UpdateEmptyState();
         }
 
         SetResizeHandlesVisible(!(Definition.IsLocked || Definition.IsRolledUp));
@@ -223,24 +225,45 @@ public partial class FenceWindow : Window
         CropFrame.Opacity = visible && IsMouseOver ? 1 : 0;
     }
 
+    private void SetRollIcon(bool rolledUp)
+    {
+        if (RollIcon is null) return;
+        RollIcon.Data = Geometry.Parse(rolledUp ? "M5,2 L11,8 L5,14" : "M2,5 L8,11 L14,5");
+    }
+
+    private void UpdateEmptyState()
+    {
+        if (EmptyState is null || ContentScroller is null) return;
+        var show = ContentScroller.Visibility == Visibility.Visible && _items.Count == 0;
+        EmptyState.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void BuildTabs()
     {
         TabsPanel.Children.Clear();
         foreach (var tab in Definition.Tabs)
         {
+            var active = tab.Id == Definition.ActiveTabId;
             var btn = new Button
             {
                 Content = tab.Name,
                 Tag = tab.Id,
                 Margin = new Thickness(0, 0, 6, 0),
-                Padding = new Thickness(10, 4, 10, 4),
+                Padding = new Thickness(12, 5, 12, 5),
                 Cursor = Cursors.Hand,
                 BorderThickness = new Thickness(1),
-                Background = tab.Id == Definition.ActiveTabId
-                    ? new SolidColorBrush(Color.FromArgb(60, 0, 174, 239))
-                    : Brushes.Transparent,
-                Foreground = new SolidColorBrush(Colors.White),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(120, 0, 174, 239))
+                FontFamily = new FontFamily("pack://application:,,,/Astrix.UI;component/Fonts/#Manrope"),
+                FontWeight = FontWeights.SemiBold,
+                FontSize = 11,
+                Background = active
+                    ? new SolidColorBrush(Color.FromArgb(70, 0, 174, 239))
+                    : new SolidColorBrush(Color.FromArgb(20, 0, 174, 239)),
+                Foreground = active
+                    ? new SolidColorBrush(Color.FromRgb(77, 210, 255))
+                    : new SolidColorBrush(Color.FromRgb(200, 208, 220)),
+                BorderBrush = active
+                    ? new SolidColorBrush(Color.FromRgb(0, 174, 239))
+                    : new SolidColorBrush(Color.FromArgb(80, 0, 174, 239))
             };
             btn.Click += (_, _) =>
             {
@@ -256,9 +279,11 @@ public partial class FenceWindow : Window
         {
             Content = "+",
             Width = 28,
+            Height = 26,
             Padding = new Thickness(0),
             Cursor = Cursors.Hand,
             ToolTip = "Ajouter un onglet",
+            FontWeight = FontWeights.Bold,
             Background = Brushes.Transparent,
             Foreground = new SolidColorBrush(Color.FromRgb(0, 174, 239)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(100, 0, 174, 239)),
@@ -308,6 +333,8 @@ public partial class FenceWindow : Window
         {
             _items.Add(item);
         }
+
+        UpdateEmptyState();
     }
 
     public void ApplySearchFilter(string? query)
@@ -423,7 +450,14 @@ public partial class FenceWindow : Window
 
     private void MenuButton_Click(object sender, RoutedEventArgs e)
     {
-        var menu = new ContextMenu();
+        var menu = new ContextMenu
+        {
+            PlacementTarget = MenuButton,
+            Placement = PlacementMode.Bottom
+        };
+        if (TryFindResource(typeof(ContextMenu)) is Style menuStyle)
+            menu.Style = menuStyle;
+
         menu.Items.Add(CreateMenu("Modifier la case…", () => RequestEdit?.Invoke(this)));
         menu.Items.Add(CreateMenu(Definition.IsLocked ? "Déverrouiller" : "Verrouiller", () =>
         {

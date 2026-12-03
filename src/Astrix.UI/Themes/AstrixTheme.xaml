@@ -1,37 +1,75 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Color x:Key="AstrixBgColor">#0A0A0C</Color>
+
+    <!-- Orbital Glass tokens -->
+    <Color x:Key="AstrixBgColor">#05070B</Color>
     <Color x:Key="AstrixAccentColor">#00AEEF</Color>
-    <Color x:Key="AstrixTextColor">#F5F7FA</Color>
+    <Color x:Key="AstrixAccentHotColor">#4DD2FF</Color>
+    <Color x:Key="AstrixTextColor">#F4F7FB</Color>
     <Color x:Key="AstrixMetalColor">#C8D0DC</Color>
-    <Color x:Key="AstrixPanelColor">#12151A</Color>
-    <Color x:Key="AstrixBorderColor">#3300AEEF</Color>
+    <Color x:Key="AstrixPanelColor">#0A0E14</Color>
+    <Color x:Key="AstrixSurfaceColor">#10161E</Color>
+    <Color x:Key="AstrixBorderColor">#3800AEEF</Color>
+    <Color x:Key="AstrixMutedColor">#8B95A7</Color>
 
     <SolidColorBrush x:Key="AstrixBgBrush" Color="{StaticResource AstrixBgColor}" />
     <SolidColorBrush x:Key="AstrixAccentBrush" Color="{StaticResource AstrixAccentColor}" />
+    <SolidColorBrush x:Key="AstrixAccentHotBrush" Color="{StaticResource AstrixAccentHotColor}" />
     <SolidColorBrush x:Key="AstrixTextBrush" Color="{StaticResource AstrixTextColor}" />
     <SolidColorBrush x:Key="AstrixMetalBrush" Color="{StaticResource AstrixMetalColor}" />
     <SolidColorBrush x:Key="AstrixPanelBrush" Color="{StaticResource AstrixPanelColor}" />
+    <SolidColorBrush x:Key="AstrixSurfaceBrush" Color="{StaticResource AstrixSurfaceColor}" />
     <SolidColorBrush x:Key="AstrixBorderBrush" Color="{StaticResource AstrixBorderColor}" />
-    <SolidColorBrush x:Key="AstrixMutedBrush" Color="#8A93A3" />
+    <SolidColorBrush x:Key="AstrixMutedBrush" Color="{StaticResource AstrixMutedColor}" />
+    <SolidColorBrush x:Key="AstrixCyanDimBrush" Color="#1F00AEEF" />
+    <SolidColorBrush x:Key="AstrixFocusBrush" Color="#AA4DD2FF" />
 
-    <FontFamily x:Key="AstrixDisplayFont">Segoe UI Semibold, Segoe UI</FontFamily>
-    <FontFamily x:Key="AstrixBodyFont">Segoe UI, Cascadia Mono</FontFamily>
+    <FontFamily x:Key="AstrixDisplayFont">pack://application:,,,/Astrix.UI;component/Fonts/#Orbitron</FontFamily>
+    <FontFamily x:Key="AstrixBodyFont">pack://application:,,,/Astrix.UI;component/Fonts/#Manrope</FontFamily>
 
     <Style TargetType="Window" x:Key="AstrixWindowStyle">
         <Setter Property="Background" Value="{StaticResource AstrixBgBrush}" />
         <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
         <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
         <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <Style x:Key="AstrixDisplayTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AstrixDisplayFont}" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style x:Key="AstrixSectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource AstrixDisplayTextStyle}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixAccentHotBrush}" />
+    </Style>
+
+    <Style x:Key="AstrixEyebrowStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixAccentBrush}" />
+    </Style>
+
+    <Style x:Key="AstrixMutedTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixMutedBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="AstrixButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="#1A222C" />
+        <Setter Property="Background" Value="#141B24" />
         <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource AstrixAccentBrush}" />
+        <Setter Property="BorderBrush" Value="#5500AEEF" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="Padding" Value="16,10" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -40,20 +78,29 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="2"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#142433" />
+                            <Setter TargetName="Bd" Property="Background" Value="#182838" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#00AEEF" />
                             <Setter TargetName="Bd" Property="Effect">
                                 <Setter.Value>
-                                    <DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="#00AEEF" Opacity="0.55" />
+                                    <DropShadowEffect BlurRadius="14" ShadowDepth="0" Color="#00AEEF" Opacity="0.45" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#0F1A24" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#4DD2FF" />
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Opacity" Value="0.42" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -61,45 +108,288 @@
         </Setter>
     </Style>
 
-    <Style x:Key="AstrixNavButtonStyle" TargetType="Button" BasedOn="{StaticResource AstrixButtonStyle}">
-        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Style x:Key="AstrixPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AstrixButtonStyle}">
+        <Setter Property="Background" Value="#00AEEF" />
+        <Setter Property="Foreground" Value="#041018" />
+        <Setter Property="BorderBrush" Value="#4DD2FF" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="0" Color="#00AEEF" Opacity="0.35" />
+                        </Border.Effect>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#4DD2FF" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#0090C8" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.42" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AstrixGhostButtonStyle" TargetType="Button" BasedOn="{StaticResource AstrixButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="#33FFFFFF" />
+    </Style>
+
+    <Style x:Key="AstrixIconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="2" Padding="4">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#3300AEEF" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#5500AEEF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AstrixNavButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixMutedBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Border x:Name="AccentBar" Width="3" HorizontalAlignment="Left" Margin="-14,0,0,0"
+                                    Background="Transparent" CornerRadius="1" />
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#1400AEEF" />
+                            <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="AstrixTextBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="#10141A" />
+        <Setter Property="Background" Value="#0C1218" />
         <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
         <Setter Property="BorderBrush" Value="#4400AEEF" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Padding" Value="12,9" />
         <Setter Property="CaretBrush" Value="{StaticResource AstrixAccentBrush}" />
+        <Setter Property="SelectionBrush" Value="#6600AEEF" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#00AEEF" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#4DD2FF" />
+                            <Setter TargetName="Bd" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#00AEEF" Opacity="0.35" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AstrixPasswordBoxStyle" TargetType="PasswordBox">
+        <Setter Property="Background" Value="#0C1218" />
+        <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
+        <Setter Property="BorderBrush" Value="#4400AEEF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CaretBrush" Value="{StaticResource AstrixAccentBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="0" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#4DD2FF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="AstrixCheckBoxStyle" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource AstrixTextBrush}" />
-        <Setter Property="Margin" Value="0,6,0,6" />
+        <Setter Property="Margin" Value="0,8,0,8" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <StackPanel Orientation="Horizontal">
+                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="2"
+                                Background="#0C1218" BorderBrush="#5500AEEF" BorderThickness="1"
+                                VerticalAlignment="Center" Margin="0,0,10,0">
+                            <Path x:Name="Check" Visibility="Collapsed"
+                                  Data="M3,9 L7,13 L15,4"
+                                  Stroke="#00AEEF" StrokeThickness="2"
+                                  Stretch="Uniform" Margin="3" />
+                        </Border>
+                        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Box" Property="Background" Value="#1A3344" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="#00AEEF" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="#4DD2FF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="AstrixSliderStyle" TargetType="Slider">
         <Setter Property="Foreground" Value="{StaticResource AstrixAccentBrush}" />
-        <Setter Property="Minimum" Value="0" />
-        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center">
+                        <Border Height="4" Background="#1A2430" CornerRadius="2" Margin="0,12" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="4" Background="#00AEEF" CornerRadius="2" Margin="0,12" Opacity="0.85" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="16" Height="16">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Ellipse Fill="#4DD2FF" Stroke="#00AEEF" StrokeThickness="1">
+                                                <Ellipse.Effect>
+                                                    <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#00AEEF" Opacity="0.6" />
+                                                </Ellipse.Effect>
+                                            </Ellipse>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="Transparent" Height="4" Margin="0,12" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AstrixKeyChipStyle" TargetType="Border">
+        <Setter Property="Background" Value="#121820" />
+        <Setter Property="BorderBrush" Value="#4400AEEF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+
+    <Style x:Key="AstrixBadgeStyle" TargetType="Border">
+        <Setter Property="Background" Value="#1A00AEEF" />
+        <Setter Property="BorderBrush" Value="#4400AEEF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="8,3" />
+    </Style>
+
+    <Style x:Key="AstrixGroupStyle" TargetType="Border">
+        <Setter Property="Background" Value="#080C12" />
+        <Setter Property="BorderBrush" Value="#2800AEEF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Margin" Value="0,0,0,14" />
     </Style>
 
     <Style x:Key="AstrixComboBoxItemStyle" TargetType="ComboBoxItem">
-        <Setter Property="Background" Value="#12151A" />
-        <Setter Property="Foreground" Value="#F5F7FA" />
+        <Setter Property="Background" Value="#0A0E14" />
+        <Setter Property="Foreground" Value="#F4F7FB" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="Bd"
-                            Background="{TemplateBinding Background}"
-                            Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -111,9 +401,6 @@
                             <Setter TargetName="Bd" Property="Background" Value="#142433" />
                             <Setter Property="Foreground" Value="#00AEEF" />
                         </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
-                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -121,14 +408,13 @@
     </Style>
 
     <Style x:Key="AstrixComboBoxStyle" TargetType="ComboBox">
-        <Setter Property="Background" Value="#12151A" />
-        <Setter Property="Foreground" Value="#F5F7FA" />
-        <Setter Property="BorderBrush" Value="#6600AEEF" />
+        <Setter Property="Background" Value="#0C1218" />
+        <Setter Property="Foreground" Value="#F4F7FB" />
+        <Setter Property="BorderBrush" Value="#5500AEEF" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="10,8" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource AstrixComboBoxItemStyle}" />
-        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
-        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
@@ -140,8 +426,8 @@
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="TemplateBackground"
-                                            Background="#12151A"
-                                            BorderBrush="#6600AEEF"
+                                            Background="#0C1218"
+                                            BorderBrush="#5500AEEF"
                                             BorderThickness="1"
                                             CornerRadius="2">
                                         <Grid>
@@ -149,7 +435,6 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="28" />
                                             </Grid.ColumnDefinitions>
-                                            <Border Grid.Column="0" Background="Transparent" />
                                             <Path Grid.Column="1"
                                                   HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"
@@ -160,51 +445,83 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="TemplateBackground" Property="Background" Value="#1A222C" />
+                                            <Setter TargetName="TemplateBackground" Property="Background" Value="#121820" />
+                                            <Setter TargetName="TemplateBackground" Property="BorderBrush" Value="#00AEEF" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-
-                        <ContentPresenter x:Name="ContentSite"
-                                          IsHitTestVisible="False"
+                        <ContentPresenter IsHitTestVisible="False"
                                           Margin="12,8,36,8"
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Left"
-                                          RecognizesAccessKey="True"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
-
-                        <Popup x:Name="Popup"
-                               Placement="Bottom"
+                        <Popup Placement="Bottom"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True"
                                Focusable="False"
-                               PopupAnimation="Slide">
-                            <Grid x:Name="DropDown"
-                                  MinWidth="{TemplateBinding ActualWidth}"
-                                  MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                <Border x:Name="DropDownBorder"
-                                        Background="#12151A"
-                                        BorderBrush="#00AEEF"
-                                        BorderThickness="1"
-                                        CornerRadius="2"
-                                        Padding="2">
-                                    <ScrollViewer Margin="0" SnapsToDevicePixels="True">
-                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
-                                    </ScrollViewer>
-                                </Border>
-                            </Grid>
+                               PopupAnimation="Fade">
+                            <Border Background="#0A0E14"
+                                    BorderBrush="#00AEEF"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    Padding="2"
+                                    MinWidth="{TemplateBinding ActualWidth}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer>
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Border>
                         </Popup>
                     </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ContextMenu">
+        <Setter Property="Background" Value="#0A0E14" />
+        <Setter Property="Foreground" Value="#F4F7FB" />
+        <Setter Property="BorderBrush" Value="#5500AEEF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="#000000" Opacity="0.55" />
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="#F4F7FB" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="2">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                    </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="HasItems" Value="False">
-                            <Setter TargetName="DropDownBorder" Property="MinHeight" Value="40" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#2200AEEF" />
+                            <Setter Property="Foreground" Value="#4DD2FF" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -212,7 +529,33 @@
         </Setter>
     </Style>
 
-    <!-- Default ComboBox styling for the whole app -->
+    <Style TargetType="Separator">
+        <Setter Property="Background" Value="#2800AEEF" />
+        <Setter Property="Margin" Value="8,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Background="{TemplateBinding Background}" Margin="{TemplateBinding Margin}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="#0A0E14" />
+        <Setter Property="Foreground" Value="#F4F7FB" />
+        <Setter Property="BorderBrush" Value="#00AEEF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="FontFamily" Value="{StaticResource AstrixBodyFont}" />
+    </Style>
+
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
     <Style TargetType="ComboBox" BasedOn="{StaticResource AstrixComboBoxStyle}" />
     <Style TargetType="ComboBoxItem" BasedOn="{StaticResource AstrixComboBoxItemStyle}" />
+    <Style TargetType="Slider" BasedOn="{StaticResource AstrixSliderStyle}" />
 </ResourceDictionary>

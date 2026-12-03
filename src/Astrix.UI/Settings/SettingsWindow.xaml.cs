@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -40,6 +41,7 @@ public partial class SettingsWindow : Window
         _onExitForUpdate = onExitForUpdate;
         _rules = new ObservableCollection<OrganizeRule>(settings.Rules.Select(r => r.Clone()));
 
+        SidebarVersion.Text = $"v{AppVersion.Current}";
         VersionLabel.Text = $"Version {AppVersion.Current} · Windows 10 / 11 · .NET 8";
         settings.Updates ??= new UpdateSettings();
         CheckUpdatesStartupCheck.IsChecked = settings.Updates.CheckOnStartup;
@@ -50,7 +52,7 @@ public partial class SettingsWindow : Window
         HideDesktopIconsCheck.IsChecked = settings.HideDesktopIcons;
         AutoOrganizeLiveCheck.IsChecked = settings.AutoOrganizeLive;
         FencesVisibleCheck.IsChecked = settings.FencesVisible;
-        RulesGrid.ItemsSource = _rules;
+        RulesList.ItemsSource = _rules;
 
         HotkeyNew.Text = settings.Hotkeys.NewFence;
         HotkeyToggle.Text = settings.Hotkeys.ToggleVisibility;
@@ -58,6 +60,7 @@ public partial class SettingsWindow : Window
         HotkeySettings.Text = settings.Hotkeys.OpenSettings;
         HotkeySearch.Text = settings.Hotkeys.Search;
         HotkeyTidy.Text = settings.Hotkeys.Tidy;
+        RefreshAllHotkeyChips();
 
         SnapCheck.IsChecked = settings.SnapToGrid;
         AnimationsCheck.IsChecked = settings.EnableAnimations;
@@ -90,9 +93,7 @@ public partial class SettingsWindow : Window
     private void Nav_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string tag })
-        {
             ShowPanel(tag);
-        }
     }
 
     private void ShowPanel(string tag)
@@ -102,6 +103,21 @@ public partial class SettingsWindow : Window
         PanelRules.Visibility = tag == "rules" ? Visibility.Visible : Visibility.Collapsed;
         PanelHotkeys.Visibility = tag == "hotkeys" ? Visibility.Visible : Visibility.Collapsed;
         PanelAbout.Visibility = tag == "about" ? Visibility.Visible : Visibility.Collapsed;
+        HighlightNav(tag);
+    }
+
+    private void HighlightNav(string tag)
+    {
+        foreach (var btn in new[] { NavGeneral, NavAppearance, NavRules, NavHotkeys, NavAbout })
+        {
+            var active = Equals(btn.Tag, tag);
+            btn.Background = active
+                ? new SolidColorBrush(Color.FromArgb(0x22, 0x00, 0xAE, 0xEF))
+                : Brushes.Transparent;
+            btn.Foreground = active
+                ? new SolidColorBrush(Color.FromRgb(0x4D, 0xD2, 0xFF))
+                : new SolidColorBrush(Color.FromRgb(0x8B, 0x95, 0xA7));
+        }
     }
 
     private void UpdateThemePreview()
@@ -116,6 +132,79 @@ public partial class SettingsWindow : Window
     private void NewFence_Click(object sender, RoutedEventArgs e) => _onNewFence();
 
     private void AutoOrganize_Click(object sender, RoutedEventArgs e) => _onAutoOrganize();
+
+    private void AddRule_Click(object sender, RoutedEventArgs e)
+    {
+        _rules.Add(new OrganizeRule
+        {
+            Name = "Nouvelle règle",
+            Pattern = "*.*",
+            Priority = 100,
+            Enabled = true
+        });
+    }
+
+    private void RemoveRule_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: OrganizeRule rule })
+            _rules.Remove(rule);
+    }
+
+    private void Donate_Click(object sender, RoutedEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "https://paypal.me/EvanBuland",
+            UseShellExecute = true
+        });
+    }
+
+    private void Hotkey_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (sender is TextBox box && box.Tag is string chipName)
+        {
+            var chips = FindName(chipName) as StackPanel;
+            if (chips is not null)
+                RenderHotkeyChips(chips, box.Text);
+        }
+    }
+
+    private void RefreshAllHotkeyChips()
+    {
+        RenderHotkeyChips(HotkeyNewChips, HotkeyNew.Text);
+        RenderHotkeyChips(HotkeyToggleChips, HotkeyToggle.Text);
+        RenderHotkeyChips(HotkeyOrganizeChips, HotkeyOrganize.Text);
+        RenderHotkeyChips(HotkeySettingsChips, HotkeySettings.Text);
+        RenderHotkeyChips(HotkeySearchChips, HotkeySearch.Text);
+        RenderHotkeyChips(HotkeyTidyChips, HotkeyTidy.Text);
+    }
+
+    private static void RenderHotkeyChips(StackPanel host, string? gesture)
+    {
+        host.Children.Clear();
+        if (string.IsNullOrWhiteSpace(gesture)) return;
+
+        foreach (var part in gesture.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var chip = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x12, 0x18, 0x20)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x44, 0x00, 0xAE, 0xEF)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(2),
+                Padding = new Thickness(8, 4, 8, 4),
+                Margin = new Thickness(0, 0, 6, 0),
+                Child = new TextBlock
+                {
+                    Text = part,
+                    Foreground = new SolidColorBrush(Color.FromRgb(0x4D, 0xD2, 0xFF)),
+                    FontWeight = FontWeights.SemiBold,
+                    FontSize = 11
+                }
+            };
+            host.Children.Add(chip);
+        }
+    }
 
     private void GlobalIconSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -148,9 +237,7 @@ public partial class SettingsWindow : Window
         {
             _settings.GlobalDefaults.ApplyTo(fence);
             if (ThemeCombo.SelectedItem is ComboBoxItem { Tag: string themeId })
-            {
                 fence.ThemeId = themeId;
-            }
         }
 
         _store.Save(_settings);
@@ -167,17 +254,12 @@ public partial class SettingsWindow : Window
             FileName = "astrix-settings.json"
         };
         if (dialog.ShowDialog() == true)
-        {
             File.WriteAllText(dialog.FileName, _store.Export(_settings));
-        }
     }
 
     private void Import_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog
-        {
-            Filter = "ASTRIX config (*.json)|*.json"
-        };
+        var dialog = new OpenFileDialog { Filter = "ASTRIX config (*.json)|*.json" };
         if (dialog.ShowDialog() != true) return;
         var imported = _store.Import(File.ReadAllText(dialog.FileName));
         if (imported is null)
@@ -219,9 +301,7 @@ public partial class SettingsWindow : Window
         SaveUpdateSettingsFromUi();
         SaveGlobalDefaultsFromUi();
         if (ThemeCombo.SelectedItem is ComboBoxItem { Tag: string themeId })
-        {
             _settings.ActiveThemeId = themeId;
-        }
 
         _store.Save(_settings);
         _onApplied();

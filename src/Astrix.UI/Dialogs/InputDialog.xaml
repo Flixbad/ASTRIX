@@ -2,27 +2,34 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ASTRIX"
-        Width="420" Height="190"
+        Width="440" Height="210"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="#0A0A0C"
-        Foreground="#F5F7FA"
+        Background="#05070B"
+        Foreground="#F4F7FB"
+        FontFamily="pack://application:,,,/Astrix.UI;component/Fonts/#Manrope"
         WindowStyle="ToolWindow">
-    <Grid Margin="18">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Astrix.UI;component/Themes/AstrixTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock x:Name="PromptText" TextWrapping="Wrap" Margin="0,0,0,12" />
-        <TextBox x:Name="InputBox" Grid.Row="1" Padding="10,8" Background="#12151A"
-                 Foreground="#F5F7FA" BorderBrush="#00AEEF" CaretBrush="#00AEEF" />
+        <TextBlock x:Name="PromptText" TextWrapping="Wrap" Margin="0,0,0,14" FontFamily="{StaticResource AstrixBodyFont}" />
+        <TextBox x:Name="InputBox" Grid.Row="1" Style="{StaticResource AstrixTextBoxStyle}" />
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Annuler" Width="100" Margin="0,0,8,0" Click="Cancel_Click"
-                    Background="#1A222C" Foreground="#F5F7FA" BorderBrush="#445566" Padding="8" />
-            <Button Content="OK" Width="100" IsDefault="True" Click="Ok_Click"
-                    Background="#142433" Foreground="#F5F7FA" BorderBrush="#00AEEF" Padding="8" />
+            <Button Content="Annuler" Width="110" Margin="0,0,8,0" Click="Cancel_Click"
+                    Style="{StaticResource AstrixGhostButtonStyle}" />
+            <Button Content="OK" Width="110" IsDefault="True" Click="Ok_Click"
+                    Style="{StaticResource AstrixPrimaryButtonStyle}" />
         </StackPanel>
     </Grid>
 </Window>
