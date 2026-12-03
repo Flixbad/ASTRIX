@@ -6,10 +6,16 @@ namespace Astrix.Shell.Desktop;
 public static class DesktopIconService
 {
     private const string AdvancedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+    private const string RecycleBinClsid = "{645FF040-5081-101B-9F08-00AA002F954E}";
     private static int? _previousHideIcons;
+    private static bool _hiding;
+
+    public static bool IsHiding => _hiding;
 
     public static void SetDesktopIconsHidden(bool hide)
     {
+        _hiding = hide;
+
         using var key = Registry.CurrentUser.OpenSubKey(AdvancedKey, writable: true)
                         ?? Registry.CurrentUser.CreateSubKey(AdvancedKey);
 
@@ -19,56 +25,67 @@ public static class DesktopIconService
         }
 
         key.SetValue("HideIcons", hide ? 1 : 0, RegistryValueKind.DWord);
-        RefreshDesktop();
 
-        // Also try classic SPI path used by some Windows builds.
-        var value = hide ? 1 : 0;
-        NativeMethods.SystemParametersInfo(
-            NativeMethods.SPI_SETHIDEICONS,
-            0,
-            new IntPtr(value),
-            NativeMethods.SPIF_UPDATEINIFILE | NativeMethods.SPIF_SENDCHANGE);
+        // Keep Recycle Bin marked as visible in shell policy (our overlay uses it too).
+        try
+        {
+            using var startPanel = Registry.CurrentUser.CreateSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel");
+            startPanel.SetValue(RecycleBinClsid, 0, RegistryValueKind.DWord);
+        }
+        catch
+        {
+            // ignore
+        }
+
+        ApplyListViewVisibility(hide);
+        NotifyShell();
     }
 
     public static void RestoreDesktopIcons()
     {
-        if (_previousHideIcons is int previous)
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(AdvancedKey, writable: true)
-                            ?? Registry.CurrentUser.CreateSubKey(AdvancedKey);
-            key.SetValue("HideIcons", previous, RegistryValueKind.DWord);
-            _previousHideIcons = null;
-            RefreshDesktop();
-            return;
-        }
-
-        SetDesktopIconsHidden(false);
+        _hiding = false;
+        var restore = _previousHideIcons ?? 0;
+        using var key = Registry.CurrentUser.OpenSubKey(AdvancedKey, writable: true)
+                        ?? Registry.CurrentUser.CreateSubKey(AdvancedKey);
+        key.SetValue("HideIcons", restore, RegistryValueKind.DWord);
+        _previousHideIcons = null;
+        ApplyListViewVisibility(restore != 0);
+        NotifyShell();
     }
 
-    public static void RefreshDesktop()
+    /// <summary>
+    /// Re-apply hide after Explorer restart / WorkerW rebuild.
+    /// </summary>
+    public static void ReapplyIfNeeded()
     {
-        var desktop = GetDesktopListView();
-        if (desktop != IntPtr.Zero)
+        if (_hiding)
         {
-            // Redraw list view
-            NativeMethods.SetWindowPos(
-                desktop,
-                IntPtr.Zero,
-                0, 0, 0, 0,
-                NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_SHOWWINDOW);
+            ApplyListViewVisibility(true);
+        }
+    }
+
+    private static void ApplyListViewVisibility(bool hide)
+    {
+        var listView = GetDesktopListView();
+        if (listView == IntPtr.Zero) return;
+
+        // Direct hide/show — more reliable than WM_COMMAND toggle (0x7402).
+        NativeMethods.ShowWindow(listView, hide ? NativeMethods.SW_HIDE : NativeMethods.SW_SHOW);
+    }
+
+    private static void NotifyShell()
+    {
+        try
+        {
+            // SHCNE_ASSOCCHANGED | SHCNF_IDLIST | SHCNF_FLUSH
+            NativeMethods.SHChangeNotify(0x08000000, 0x1000, IntPtr.Zero, IntPtr.Zero);
+        }
+        catch
+        {
+            // ignore
         }
 
-        // Notify explorer of settings change
-        NativeMethods.SendMessageTimeout(
-            NativeMethods.FindWindow("Progman", null),
-            0x111,
-            new IntPtr(0x7402),
-            IntPtr.Zero,
-            0,
-            1000,
-            out _);
-
-        // Broadcast setting change
         NativeMethods.SystemParametersInfo(
             NativeMethods.SPI_SETDESKWALLPAPER,
             0,
@@ -76,7 +93,7 @@ public static class DesktopIconService
             NativeMethods.SPIF_UPDATEINIFILE | NativeMethods.SPIF_SENDCHANGE);
     }
 
-    private static IntPtr GetDesktopListView()
+    public static IntPtr GetDesktopListView()
     {
         var progman = NativeMethods.FindWindow("Progman", null);
         var defView = NativeMethods.FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null);

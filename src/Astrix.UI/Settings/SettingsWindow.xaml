@@ -55,7 +55,7 @@
                         <TextBlock Text="Contrôle le comportement global d’ASTRIX sur ton bureau."
                                    Foreground="#8A93A3" Margin="0,6,0,18" />
                         <CheckBox x:Name="StartWithWindowsCheck" Content="Lancer ASTRIX avec Windows" Style="{StaticResource AstrixCheckBoxStyle}" />
-                        <CheckBox x:Name="HideDesktopIconsCheck" Content="Masquer les icônes natives du Bureau" Style="{StaticResource AstrixCheckBoxStyle}" />
+                        <CheckBox x:Name="HideDesktopIconsCheck" Content="Masquer les icônes du Bureau après rangement (recommandé — la Corbeille reste)" Style="{StaticResource AstrixCheckBoxStyle}" />
                         <CheckBox x:Name="AutoOrganizeLiveCheck" Content="Ranger automatiquement les nouveaux fichiers / dossiers du Bureau" Style="{StaticResource AstrixCheckBoxStyle}" />
                         <CheckBox x:Name="FencesVisibleCheck" Content="Afficher les cases" Style="{StaticResource AstrixCheckBoxStyle}" />
                         <TextBlock TextWrapping="Wrap" Foreground="#8A93A3" Margin="0,8,0,0"

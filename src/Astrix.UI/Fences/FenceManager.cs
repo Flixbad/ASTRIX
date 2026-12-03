@@ -15,6 +15,7 @@ public sealed class FenceManager : IDisposable
     private readonly List<FenceWindow> _windows = [];
     private readonly DesktopWatcher _desktopWatcher = new();
     private readonly Dispatcher _dispatcher;
+    private RecycleBinAnchor? _recycleBin;
     private AppSettings _settings;
 
     public FenceManager(SettingsStore store, AppSettings settings)
@@ -90,13 +91,34 @@ public sealed class FenceManager : IDisposable
 
     public void AutoOrganizeDesktop(bool silent = false)
     {
+        SettingsMigrator.EnsureLatest(_settings);
+
+        // Ensure Dossiers fence window exists if migration just added it.
+        foreach (var fence in _settings.Fences)
+        {
+            if (_windows.All(w => w.Definition.Id != fence.Id))
+            {
+                CreateWindow(fence);
+            }
+        }
+
         var paths = DesktopFolderService.ListDesktopPaths();
         var count = _ruleEngine.ApplyRules(_settings, paths);
         RefreshFenceContents();
+
+        // Après rangement : le bureau Windows doit être vide (icônes natives masquées).
+        _settings.HideDesktopIcons = true;
+        ApplyDesktopIconPolicy();
+        EnsureRecycleBinAnchor();
+
         Save();
         if (!silent)
         {
-            MessageBox.Show($"{count} élément(s) organisés dans les cases (fichiers + dossiers).", "ASTRIX", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(
+                $"{count} élément(s) rangés dans les cases ASTRIX (y compris les dossiers).\nLes icônes du Bureau sont masquées — seule la Corbeille reste accessible.",
+                "ASTRIX",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
     }
 
@@ -116,11 +138,20 @@ public sealed class FenceManager : IDisposable
     public void ApplyDesktopIconPolicy()
     {
         DesktopIconService.SetDesktopIconsHidden(_settings.HideDesktopIcons);
+        if (_settings.HideDesktopIcons)
+        {
+            EnsureRecycleBinAnchor();
+        }
+        else
+        {
+            CloseRecycleBinAnchor();
+        }
     }
 
     public void Shutdown()
     {
         _desktopWatcher.Stop();
+        CloseRecycleBinAnchor();
         DesktopIconService.RestoreDesktopIcons();
         foreach (var window in _windows.ToList())
         {
@@ -133,6 +164,7 @@ public sealed class FenceManager : IDisposable
 
     public void Dispose()
     {
+        CloseRecycleBinAnchor();
         _desktopWatcher.Dispose();
     }
 
@@ -164,6 +196,27 @@ public sealed class FenceManager : IDisposable
         {
             DesktopWindowService.RePinToDesktop(window);
         }
+
+        if (_recycleBin is not null)
+        {
+            DesktopWindowService.RePinToDesktop(_recycleBin);
+        }
+
+        DesktopIconService.ReapplyIfNeeded();
+    }
+
+    private void EnsureRecycleBinAnchor()
+    {
+        if (_recycleBin is not null) return;
+        _recycleBin = new RecycleBinAnchor();
+        _recycleBin.Show();
+    }
+
+    private void CloseRecycleBinAnchor()
+    {
+        if (_recycleBin is null) return;
+        _recycleBin.Close();
+        _recycleBin = null;
     }
 
     private void StartDesktopWatch()
@@ -202,11 +255,15 @@ public sealed class FenceManager : IDisposable
             if (changed)
             {
                 RefreshFenceContents();
+                if (_settings.HideDesktopIcons)
+                {
+                    DesktopIconService.ReapplyIfNeeded();
+                }
+
                 Save();
             }
             else
             {
-                // Still refresh in case of renames matching existing entries handled elsewhere.
                 RefreshFenceContents();
             }
         });

@@ -1,0 +1,21 @@
+<Window x:Class="Astrix.UI.Fences.RecycleBinAnchor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Corbeille"
+        Width="88" Height="96"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Topmost="False">
+    <Border Background="#660A0A0C" CornerRadius="6" BorderBrush="#6600AEEF" BorderThickness="1"
+            Cursor="Hand" MouseLeftButtonDown="Root_MouseLeftButtonDown"
+            ToolTip="Corbeille">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="6">
+            <Image x:Name="IconImage" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock Text="Corbeille" Foreground="#F5F7FA" FontSize="11"
+                       TextAlignment="Center" Margin="0,6,0,0" />
+        </StackPanel>
+    </Border>
+</Window>
